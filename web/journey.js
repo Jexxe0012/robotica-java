@@ -27,7 +27,7 @@
     document.querySelector('.skip-link').href = '#'+heading;
     GameHub.show(name,returnHash);
     if (focus) $(heading).focus({preventScroll:true});
-    window.scrollTo({top:0, behavior:'instant'});
+    if(previous!==name||focus)window.scrollTo({top:0, behavior:'instant'});
     if(name==='mission') requestAnimationFrame(()=>{if(document.body.dataset.view==='mission')globalThis.ExpeditionWorld?.setActive(true);});
     else globalThis.ExpeditionWorld?.setActive(false);
   }
@@ -115,7 +115,10 @@
       button.append(el('span', done ? '✓' : m.mode === 'project' ? '✦' : String(m.number).padStart(2,'0')), el('span', m.title, 'node-label'));
       button.addEventListener('click', () => {
         choose(m, false);
-        $('map-nodes').querySelector(`[data-mission="${m.id}"]`)?.focus({preventScroll:true});
+        if(matchMedia('(max-width:850px)').matches){
+          $('quest-title').focus({preventScroll:true});
+          document.querySelector('.quest-card').scrollIntoView({block:'start',behavior:'instant'});
+        }else button.focus({preventScroll:true});
       });
       $('map-nodes').append(button);
     });

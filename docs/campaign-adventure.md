@@ -20,7 +20,7 @@ Las 90 misiones tienen contexto narrativo, escenario de mosaicos editable y prog
 - `derive(chapter, completed)` cuenta solo los identificadores reales del capítulo, elimina duplicados y devuelve `count`, `beacon`, `trail` y `complete`. Las misiones segunda y sexta iluminan marcas parciales; la restauración completa exige las diez misiones. Resolver solo el proyecto final no basta.
 - `web/adventure-scene.js` usa un único juego y una única escena Phaser para toda la campaña. Precarga los nueve mapas y cambia las capas al viajar, reutilizando los recursos cargados. No mantiene nueve renderizadores simultáneos. En el selector de capítulos detiene el bucle y aplaza la reconstrucción del escenario hasta entrar a una misión.
 - `ExpeditionWorld`, en `web/adventure-scene.js`, expone directamente el contrato que usa la interfaz: `setMission`, `setState`, `setActive`, `setProgress`, `cycleCamera` y `celebrate`.
-- `web/adventure-ui.js` conecta narración, contador, cuaderno, estado observado, cámara y navegación. Continuar aventura elige la primera misión pendiente de la región actual. Los capítulos se pueden explorar libremente: el progreso añade luces, sin bloquear el contenido educativo.
+- `web/adventure-ui.js` conecta el diario del capítulo, la cámara y los saltos entre programa, mapa y resultado. Al explorar otra misión, el enlace «Continuar en la misión» permite retomar la primera pendiente de la región. Los capítulos se pueden explorar libremente: el progreso añade luces, sin bloquear el contenido educativo.
 
 La restauración representa luces, señales y el portal final; no introduce una simulación de ciudad, agua o economía. Las variables y la última salida de consola proceden de la traza real y se muestran después de ejecutar cada instrucción.
 

@@ -37,7 +37,7 @@ Los logros dependen de las misiones completadas. No hay premios por tiempo, inte
 - `web/game-hub.css` conserva la paleta oscura y adapta la portada y la colección a escritorio y teléfono. El movimiento reducido desactiva animaciones.
 - `web/app.js` anuncia nuevos desbloqueos únicamente después de una misión resuelta. Repetir una finalización no vuelve a emitir el aviso.
 - Al sincronizar una cuenta se reconocen retroactivamente sus logros, sin mostrar una ráfaga de notificaciones. La colección distingue Conseguidos y Por descubrir y muestra el requisito y el progreso de cada uno.
-- Los avisos no toman el foco. Se anuncian con un estado accesible, pueden cerrarse o abrir la colección, y no desaparecen mientras el puntero o el foco están dentro.
+- El resultado de la misión incluye los logros nuevos y los anuncia con un estado accesible. El jugador puede cerrar el aviso o abrir la colección mientras lee el resultado.
 
 No se creó una tabla ni un almacén paralelo de logros. Se derivan de los identificadores que ya guarda `/api/progress` para cada cuenta. Esto evita divergencias entre medallas y misiones. Si falla el guardado, ambos permanecen en la sesión y el estado existente permite reintentar; su recuperación tras recargar depende de haber sincronizado las finalizaciones.
 
