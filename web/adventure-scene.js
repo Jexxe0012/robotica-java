@@ -48,8 +48,15 @@
    });
    document.getElementById('show-coordinates').addEventListener('change',()=>this.drawFocus());
    this.input.on('pointermove',p=>{const cell=this.cellAt(p.x,p.y);if(cell&&(cell.x!==this.focused?.x||cell.y!==this.focused?.y)){this.focused=cell;this.drawFocus();}});
-   this.input.on('pointerdown',p=>{const cell=this.cellAt(p.x,p.y);if(cell)this.inspect(cell.x,cell.y);else {const point=this.cameras.main.getWorldPoint(p.x,p.y);if(progress.complete&&point.x>700&&Math.abs(point.y-288)<64)this.continueRegion();}});
    const canvas=this.game.canvas;canvas.tabIndex=0;canvas.setAttribute('role','group');
+   // A native click also represents a tap, and is cancelled when a finger scrolls.
+   canvas.addEventListener('click',event=>{
+    const x=this.scale.transformX(event.pageX),y=this.scale.transformY(event.pageY);
+    const cell=this.cellAt(x,y);
+    if(cell){this.inspect(cell.x,cell.y);return;}
+    const point=this.cameras.main.getWorldPoint(x,y);
+    if(progress.complete&&point.x>700&&Math.abs(point.y-288)<64)this.continueRegion();
+   });
    canvas.addEventListener('pointerleave',()=>{this.focused=null;this.drawFocus();});
    canvas.addEventListener('keydown',e=>{
     if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter',' '].includes(e.key))return;e.preventDefault();this.focused??={x:0,y:0};
@@ -240,7 +247,16 @@
   }
   celebrate(success){if(!success||!this.state)return;const actor=this.actors.values().next().value;if(actor){this.spark(actor.sprite.x,actor.sprite.y-15,0xf0c564,16);if(!reduced()){this.tweens.killTweensOf(actor.sprite);actor.sprite.setAngle(0);this.tweens.add({targets:actor.sprite,y:actor.sprite.y-9,duration:150,yoyo:true,onComplete:()=>this.idle(actor)});}}}
  }
- function mount(){if(game)return;game=new Phaser.Game({type:Phaser.AUTO,parent:host,width:host.clientWidth||720,height:host.clientHeight||520,transparent:false,backgroundColor:region.palette[1],render:{pixelArt:true,antialias:false,roundPixels:true},scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[AdventureScene]});}
+ function mount(){
+  if(game)return;
+  game=new Phaser.Game({
+   type:Phaser.AUTO,parent:host,width:host.clientWidth||720,height:host.clientHeight||520,
+   transparent:false,backgroundColor:region.palette[1],
+   input:{mouse:{preventDefaultWheel:false},touch:{capture:false}},
+   render:{pixelArt:true,antialias:false,roundPixels:true},
+   scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[AdventureScene]
+  });
+ }
  function syncScene(snap=true){if(!scene)return;if(scene.renderedRegion!==region.index)scene.changeRegion();scene.drawProps();if(latest)scene.setState(latest,snap);scene.configureCamera();}
  function setActive(active){
   host.hidden=!active;

@@ -101,7 +101,7 @@
      snap(latest);resolve();
     }
    }
-   game=new Phaser.Game({type:Phaser.AUTO,parent:container,width:W,height:H,backgroundColor:'#08110f',pixelArt:true,roundPixels:true,scale:{mode:Phaser.Scale.NONE,zoom},banner:false,scene:[StageScene]});
+   game=new Phaser.Game({type:Phaser.AUTO,parent:container,width:W,height:H,backgroundColor:'#08110f',pixelArt:true,roundPixels:true,input:{mouse:false,touch:false},scale:{mode:Phaser.Scale.NONE,zoom},banner:false,scene:[StageScene]});
   });
  }
  globalThis.MiaubitStage={
