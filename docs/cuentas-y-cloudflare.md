@@ -1,18 +1,22 @@
 # Cuentas de jugadores y despliegue independiente
 
-Esta integración usa **Clerk** para registro, inicio de sesión con correo y conexión con Google. **Cloudflare Workers** sirve la API y los archivos estáticos, y **D1** guarda el avance. No requiere una cuenta de ChatGPT para jugar en este despliegue.
+Esta integración usa **Clerk** para registro, inicio de sesión con correo o nombre de usuario y conexión con Google y Apple. **Cloudflare Workers** sirve la API y los archivos estáticos, y **D1** guarda el avance. No requiere una cuenta de ChatGPT para jugar en este despliegue.
 
 ## Estado de esta entrega
 
-El código está preparado en `feat/clerk-player-accounts`. Falta crear las cuentas de Cloudflare y Clerk, configurar sus valores y publicar. No se crearon cuentas externas, no hay secretos en el repositorio y no se migraron datos del Site privado. Hasta configurar Clerk, la interfaz permite probar el juego como invitado y muestra que las cuentas todavía no están disponibles.
+El código está en `feat/clerk-player-accounts`. Los integrantes crearon las cuentas de Cloudflare y Clerk y eligieron correo, nombre de usuario, Google y Apple. La aplicación existente de Clerk **Miaubit** quedó enlazada mediante el CLI oficial; las claves de desarrollo están en `.env` (ignorado por Git) y en los secretos del Worker. Se creó la base `miaubit-progress` y se aplicaron las dos migraciones. No se migraron datos del Site privado.
+
+La dirección gratuita elegida para las pruebas del evento es <https://miaubit.robotica-java.workers.dev>. Esta instalación usa la instancia **de desarrollo** de Clerk: no equivale a configurar su instancia de producción. La pantalla muestra esa condición. Se verificaron en el navegador los formularios reales: acceso con correo o usuario, botones Google y Apple y registro con usuario, correo y contraseña. La creación de la primera cuenta real de jugador y la recuperación de su progreso entre dispositivos deben comprobarse con los integrantes.
 
 ## Crear y configurar Clerk
 
 1. Crear una cuenta en <https://dashboard.clerk.com/> y una aplicación llamada **Miaubit**.
-2. Activar **Email** con contraseña y **Google** como conexión social habilitada para registro e inicio de sesión. Las opciones visibles en el formulario dependen de esa configuración real.
+2. Activar las opciones deseadas de correo, nombre de usuario y contraseña y las conexiones sociales de Google y Apple. Las opciones visibles en el formulario dependen de esa configuración real; no se dibujan botones que simulen conexiones no configuradas.
 3. Para probar localmente, usar la instancia de desarrollo y copiar `.env.example` a `.env`. Completar `CLERK_PUBLISHABLE_KEY` y `CLERK_SECRET_KEY` en ese archivo, desde el panel de Clerk. Mantener `APP_ORIGIN=http://127.0.0.1:4173`.
 4. Ejecutar `npm run dev` y abrir <http://127.0.0.1:4173/cuenta.html>. Comprobar correo, registro y Google con cuentas reales de prueba.
 5. Para producción, crear/configurar la instancia de producción de Clerk para el dominio final. Google requiere credenciales OAuth propias de Google Cloud en producción; las credenciales compartidas de desarrollo sirven para las pruebas. Registrar las URLs y dominios que indique el panel de Clerk. No presentar una instancia de desarrollo como lanzamiento de producción.
+
+Apple también necesita credenciales propias y una cuenta de Apple Developer para su configuración de producción. Activar su botón en la instancia de desarrollo no completa esa configuración. Referencia: [conexión con Apple](https://clerk.com/docs/guides/configure/auth-strategies/social-connections/apple).
 
 La clave pública se entrega al navegador mediante `GET /api/auth/config`. La clave secreta permanece en el servidor. `CLERK_JWT_KEY` es opcional y contiene la clave pública PEM para verificar las firmas sin una consulta de claves en cada instancia. El SDK de backend fijado también requiere `CLERK_SECRET_KEY`.
 
@@ -38,7 +42,7 @@ Copiar el **database_id real** devuelto por el segundo comando a `wrangler.jsonc
 }]
 ```
 
-Configurar `APP_ORIGIN` con el origen HTTPS exacto del juego, sin ruta, tanto para las verificaciones del servidor como para la configuración de dominios de Clerk. Poner la clave pública en las variables de runtime de Cloudflare (`CLERK_PUBLISHABLE_KEY`); la clave secreta se configura como secreto:
+Configurar `APP_ORIGIN` con el origen HTTPS exacto del juego, sin ruta, tanto para las verificaciones del servidor como para la configuración de dominios de Clerk. `CLERK_PUBLISHABLE_KEY` y `CLERK_SECRET_KEY` ya están configuradas como secretos del Worker. Para otra instalación, la pública también puede ser una variable de runtime; la clave secreta siempre se configura como secreto:
 
 ```sh
 npx wrangler secret put CLERK_SECRET_KEY

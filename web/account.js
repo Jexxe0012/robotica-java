@@ -58,7 +58,7 @@ import {esES} from '@clerk/localizations';
    ]);
    clerk=window.Clerk;await clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor},localization:esES,appearance});
    const current=clerk.user;
-   user=current?{id:current.id,name:current.firstName??current.primaryEmailAddress?.emailAddress??'Tu cuenta'}:null;
+   user=current?{id:current.id,name:current.firstName??current.username??current.primaryEmailAddress?.emailAddress??'Tu cuenta'}:null;
    initialId=user?.id??null;
    clerk.addListener(({user:next})=>{if((next?.id??null)!==initialId)location.reload();});
    render();
