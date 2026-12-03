@@ -1,8 +1,9 @@
 import {esES} from '@clerk/localizations';
+import {ADVENTURE,accountReturn,loginURL,entryDestination} from '../shared/entry-routes.js';
 
 (() => {
  const $=id=>document.getElementById(id),page=document.body.dataset.accountPage==='true';
- let user=null,provider='clerk',configured=false,error=false,clerk=null,initialId;
+ let user=null,provider='clerk',configured=false,error=false,clerk=null,initialId,canPlay=false;
  const appearance={variables:{colorPrimary:'#d59b48',colorBackground:'#13221f',colorInputBackground:'#0a1613',colorInputText:'#e3eee7',colorText:'#e3eee7',colorTextSecondary:'#b4c9bd',colorDanger:'#ffb4ad',borderRadius:'0.5rem',fontFamily:'system-ui, sans-serif',fontSize:'1rem'}};
  const owner=()=>user?.id??'guest';
  const storage=()=>{try{return user?localStorage:sessionStorage;}catch{return null;}};
@@ -26,15 +27,28 @@ import {esES} from '@clerk/localizations';
   const timer=setTimeout(()=>reject(new Error('Clerk timeout')),12000);
   script.onload=()=>{clearTimeout(timer);resolve();};script.onerror=()=>{clearTimeout(timer);reject(new Error('Clerk unavailable'));};document.head.append(script);
  });}
- function returnPath(){const value=new URLSearchParams(location.search).get('return')??'/#home';try{const url=new URL(value,location.origin);return url.origin===location.origin&&!url.pathname.endsWith('/cuenta.html')?url.pathname+url.search+url.hash:'/#home';}catch{return '/#home';}}
+ function returnPath(){return accountReturn(location.search,location.hash,location.origin);}
  function accountURL(mode='sign-in'){
   const next=location.pathname+location.search+location.hash;
-  return '/cuenta.html?mode='+mode+'&return='+encodeURIComponent(next);
+  return loginURL(next,mode);
+ }
+ function guestAccess(){
+  try{
+   if(!page&&new URLSearchParams(location.search).get('guest')==='1')sessionStorage.setItem('miaubit-guest-entry','1');
+   return sessionStorage.getItem('miaubit-guest-entry')==='1';
+  }catch{return !page&&new URLSearchParams(location.search).get('guest')==='1';}
+ }
+ function finishEntry(){
+  const destination=entryDestination({accountPage:page,signedIn:!!user,manage:new URLSearchParams(location.search).has('manage'),guestAllowed:guestAccess(),returnTo:returnPath(),current:location.pathname+location.search+location.hash});
+  if(destination){location.replace(destination);return;}
+  if(!page){canPlay=true;document.body.removeAttribute('data-auth-pending');return;}
+  $('account-continue').href=returnPath();
+  widget(new URLSearchParams(location.search).get('mode')==='sign-up'?'sign-up':'sign-in');
  }
  function widget(mode){
   if(!clerk||user||!page)return;
   clerk.unmountSignIn($('account-widget'));clerk.unmountSignUp($('account-widget'));
-  const next=returnPath(),base='/cuenta.html?return='+encodeURIComponent(next);
+  const next=returnPath(),base='/?return='+encodeURIComponent(next);
   for(const el of document.querySelectorAll('[data-auth-mode]'))el.setAttribute('aria-pressed',String(el.dataset.authMode===mode));
   const props={routing:'hash',appearance,signInUrl:base+'&mode=sign-in',signUpUrl:base+'&mode=sign-up',forceRedirectUrl:next,signInForceRedirectUrl:next,signUpForceRedirectUrl:next};
   if(mode==='sign-up')clerk.mountSignUp($('account-widget'),props);else clerk.mountSignIn($('account-widget'),props);
@@ -45,10 +59,11 @@ import {esES} from '@clerk/localizations';
    const config=await response.json();provider=config.provider;configured=config.configured===true;
    if(provider==='sites'){
     user=config.user??null;render();
-    for(const el of document.querySelectorAll('[data-auth-link]')){el.href='/signin-with-chatgpt?return_to='+encodeURIComponent('/#home');el.textContent='Entrar con ChatGPT';el.target='_top';}
+    for(const el of document.querySelectorAll('[data-auth-link]')){el.href='/signin-with-chatgpt?return_to='+encodeURIComponent(ADVENTURE);el.textContent='Entrar con ChatGPT';el.target='_top';}
+    finishEntry();
     return;
    }
-   if(!configured){render();return;}
+   if(!configured){render();finishEntry();return;}
    const domain=atob(config.publishableKey.split('_')[2]).slice(0,-1);
    if(!/^[a-z0-9.-]+$/i.test(domain))throw new Error('Invalid Clerk domain');
    // Official Clerk browser distribution. The backend exposes only the public key.
@@ -60,13 +75,10 @@ import {esES} from '@clerk/localizations';
    const current=clerk.session?.status==='active'?clerk.user:null;
    user=current?{id:current.id,name:current.firstName??current.username??current.primaryEmailAddress?.emailAddress??'Tu cuenta'}:null;
    initialId=user?.id??null;
-   clerk.addListener(({user:next,session})=>{const id=session?.status==='active'?next?.id??null:null;if(id!==initialId)location.reload();});
+   clerk.addListener(({user:next,session})=>{const id=session?.status==='active'?next?.id??null:null;if(id!==initialId)location.replace(id?(page?returnPath():location.href):'/');});
    render();
-   if(page){
-    $('account-continue').href=returnPath();
-    widget(new URLSearchParams(location.search).get('mode')==='sign-up'?'sign-up':'sign-in');
-   }
-  }catch{error=true;render();}
+   finishEntry();
+  }catch{error=true;render();if(!page)finishEntry();}
  }
  async function request(path,init={}){
   await ready;
@@ -83,13 +95,18 @@ import {esES} from '@clerk/localizations';
   el.addEventListener('click',()=>{if(provider==='clerk')el.href=accountURL(el.dataset.authLink);});
  }
  for(const el of document.querySelectorAll('[data-auth-mode]'))el.addEventListener('click',()=>{
-  const mode=el.dataset.authMode;history.replaceState(null,'','/cuenta.html?mode='+mode+'&return='+encodeURIComponent(returnPath()));widget(mode);
+  const mode=el.dataset.authMode;history.replaceState(null,'','/?mode='+mode+'&return='+encodeURIComponent(returnPath()));widget(mode);
  });
+ for(const el of document.querySelectorAll('[data-account-manage]'))el.addEventListener('click',()=>{el.href='/?manage=1&return='+encodeURIComponent(location.pathname+location.search+location.hash);});
+ for(const el of document.querySelectorAll('[data-guest-entry]')){
+  const next=new URL(returnPath(),location.origin);next.searchParams.set('guest','1');el.href=next.pathname+next.search+next.hash;
+  el.addEventListener('click',()=>{try{sessionStorage.setItem('miaubit-guest-entry','1');}catch{}});
+ }
  for(const el of document.querySelectorAll('[data-account-signout]'))el.addEventListener('click',async()=>{
   if(!clerk)return;
   el.disabled=true;
-  try{await clerk.signOut({redirectUrl:'/#home'});}catch{el.disabled=false;report('No pudimos cerrar sesión. Vuelve a intentarlo.');}
+  try{sessionStorage.removeItem('miaubit-guest-entry');await clerk.signOut({redirectUrl:'/'});}catch{el.disabled=false;report('No pudimos cerrar sesión. Vuelve a intentarlo.');}
  });
  const ready=initialize();
- window.MiaubitAccount={ready,request,owner,storage,report,get user(){return user;},get configured(){return configured;},get provider(){return provider;}};
+ window.MiaubitAccount={ready,request,owner,storage,report,get canPlay(){return canPlay;},get user(){return user;},get configured(){return configured;},get provider(){return provider;}};
 })();

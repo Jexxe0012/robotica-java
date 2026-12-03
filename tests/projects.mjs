@@ -251,21 +251,21 @@ assert.deepEqual([...Levels.finished(progress)],[]);assert.deepEqual(Levels.rest
 assert.deepEqual([...Levels.finished(Levels.restore({projects:{control:{workspace:l1.solution,level:4,done:[0,1,2,3,4]}}}))],['control']);
 
 // The page loads every file of the mode; the adventure only gains one link to it.
-const page=await readFile('web/proyectos.html','utf8'),home=await readFile('web/index.html','utf8');
-// inicio.css styles the project mode button on the title screen, so the adventure page is the one that loads it.
-for(const file of (await readdir('web/proyectos')).filter(name=>/\.(css|js)$/.test(name)))assert((file==='inicio.css'?home:page).includes(`"proyectos/${file}"`),file+' is referenced by its page');
-assert(home.includes('<a id="home-projects" class="button primary" href="proyectos.html">'),'the project mode button looks like the adventure button');
+const page=await readFile('web/proyectos.html','utf8'),adventure=await readFile('web/aventura.html','utf8');
+// Each workshop runtime is referenced by its own page.
+for(const file of (await readdir('web/proyectos')).filter(name=>/\.(css|js)$/.test(name)))assert(page.includes(`"proyectos/${file}"`),file+' is referenced by its page');
+assert(adventure.includes('<a id="projects-nav" class="button subtle" href="proyectos.html">'),'project mode stays accessible from the game navigation');
 for(const dependency of ['assets.js','worlds.js','engine.js'])assert(page.includes(`"${dependency}"`),dependency);
 assert(page.includes('src="assets/atlas-crt.png"'));
-assert.equal(home.match(/href="proyectos\.html"/g)?.length,1);
+assert.equal(adventure.match(/href="proyectos\.html"/g)?.length,1);
 
 // The Worker packages the page with versioned URLs and the right MIME types.
 const {assets,version}=await loadStaticAssets(),packaged=assets['/proyectos.html'];
 assert.equal(packaged?.type,'text/html; charset=utf-8');assert(packaged.body.includes(`data-asset-version="${version}"`));
-for(const match of packaged.body.matchAll(/(?:src|href)="([^"#]+)"/g))if(!match[1].startsWith('data:'))assert(match[1].endsWith('?v='+version),match[1]+' versioned in proyectos.html');
+for(const match of packaged.body.matchAll(/(?:src|href)="([^"#]+)"/g))if(/\.(?:js|css|png|webp|ttf|svg)(?:\?|$)/.test(match[1])&&!match[1].startsWith('data:'))assert.equal(new URL(match[1],'https://example.test/').searchParams.get('v'),version,match[1]+' versioned in proyectos.html');
 for(const key of ['/proyectos/catalogo.js','/proyectos/pagina.js'])assert.equal(assets[key]?.type,'text/javascript; charset=utf-8',key);
 assert.equal(assets['/proyectos/proyectos.css']?.type,'text/css; charset=utf-8');assert.equal(assets['/proyectos/assets/miaubit-camina.png']?.type,'image/png');assert.equal(assets['/phaser.js']?.type,'text/javascript; charset=utf-8');
 assert(assets['/proyectos/proyectos.css'].body.includes(`url('../assets/fonts/pixelify-sans.ttf?v=${version}')`));
-assert(assets['/index.html'].body.includes(`href="proyectos.html?v=${version}"`));
+assert(assets['/aventura.html'].body.includes(`href="proyectos.html?v=${version}"`));
 
 console.log('PASS: project mode catalog, 90-mission unlock, local-only early access, ordered projects, documented levels, workshop files and errors, playable levels, stage frames and probes, generated walk sheet and versioned page.');

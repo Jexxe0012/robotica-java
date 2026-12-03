@@ -22,7 +22,7 @@
   shield:'M10 1h4v3h8v10h-3v5h-4v4H9v-4H5v-5H2V4h8zM10 7v9h4V7z',
   moon:'M6 2h9v3h-5v5H7v5h3v4h6v-3h5v4h-5v3H7v-3H3v-5H0V8h3V4h3zM19 1h3v4h-3z'
  };
- let navigate,filter='all',ready=false,observed=new Set(),snapshot=MiaubitAchievements.evaluate([]),current=null,backHash='#home',completedIds=new Set(),progressKey=null;
+ let navigate,filter='all',observed=new Set(),snapshot=MiaubitAchievements.evaluate([]),backHash='#map',progressKey=null;
  const cards=new Map();
  function node(tag,text,className){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(className)n.className=className;return n;}
  function icon(kind){const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.setAttribute('shape-rendering','crispEdges');const path=document.createElementNS(NS,'path');path.setAttribute('d',paths[kind]??paths.star);path.setAttribute('fill','currentColor');path.setAttribute('fill-rule','evenodd');svg.append(path);return svg;}
@@ -43,16 +43,8 @@
   $('achievements-empty').textContent=filter==='unlocked'?'Toda aventura empieza con una chispa. Resuelve tu primera misión para conseguir un logro.':'Ya encontraste todos los logros. ¡La expedición está completa!';
   for(const button of $('achievement-filters').children)button.setAttribute('aria-pressed',String(button.dataset.filter===filter));
  }
- function renderHome(){
-  const total=JavaCourse.levels.length,all=snapshot.total===total;
-  $('home-progress').value=snapshot.total;$('home-progress-count').textContent=`${snapshot.total} / ${total} misiones`;
-  $('home-achievement-count').textContent=`${snapshot.unlocked} / ${snapshot.achievements.length}`;
+ function renderNavigation(){
   $('nav-achievement-count').textContent=String(snapshot.unlocked);$('achievements-nav').setAttribute('aria-label',`Logros: ${snapshot.unlocked} de ${snapshot.achievements.length} conseguidos`);
-  $('home-journey-copy').textContent=all?'De la primera chispa a las Pléyades. Completaste toda la expedición.':snapshot.total?`${snapshot.regions} de 9 regiones restauradas. Aún hay caminos por iluminar.`:'Tu primera chispa está al otro lado del camino.';
-  $('home-play').disabled=!ready;$('home-play').textContent=!ready?'Preparando aventura…':all?'Volver a explorar':snapshot.total?'Continuar aventura':'Comenzar aventura';
-  const recent=snapshot.achievements.filter(a=>a.unlocked).slice(-3);$('home-treasures').replaceChildren();
-  for(const a of recent){const token=node('span',undefined,'home-medal');token.append(icon(a.icon));token.title=a.title;token.setAttribute('aria-label',a.title);$('home-treasures').append(token);}
-  $('home-treasure-copy').textContent=recent.length?'Pequeños recuerdos de un gran viaje.':'Cada misión puede encender un nuevo logro.';
  }
  function closeToast(){const focused=$('achievement-toast').contains(document.activeElement);$('achievement-toast').hidden=true;if(focused)$('feedback-title').focus({preventScroll:true});}
  function announce(achievements){
@@ -61,26 +53,18 @@
   $('toast-title').textContent=achievements.map(a=>a.title).join(' · ');$('achievement-toast').hidden=false;$('achievement-announcer').textContent=$('toast-label').textContent+' '+$('toast-title').textContent;
  }
  function update(mission,completed,{announce:shouldAnnounce=false}={}){
-  current=mission;const key=[...completed].sort().join(',');if(key===progressKey)return;progressKey=key;
+  const key=[...completed].sort().join(',');if(key===progressKey)return;progressKey=key;
   snapshot=MiaubitAchievements.evaluate(completed);const unlocked=snapshot.achievements.filter(a=>a.unlocked),fresh=unlocked.filter(a=>!observed.has(a.id));observed=new Set(unlocked.map(a=>a.id));
-  renderHome();renderCollection();if(shouldAnnounce&&fresh.length)announce(fresh);
+  renderNavigation();renderCollection();if(shouldAnnounce&&fresh.length)announce(fresh);
  }
- function show(name,returnHash){
-  if(name==='home'){
-   const image=$('home-landscape');if(!image.hasAttribute('src'))image.src=SiteAssets.url('assets/maps/01-alba.webp');
-  }
-  if(name==='achievements'){if(returnHash)backHash=returnHash;closeToast();}
- }
+ function show(name,returnHash){if(name==='achievements'){if(returnHash)backHash=returnHash;closeToast();}}
  function init(onNavigate){
   navigate=onNavigate;buildCards();
-  $('home-landscape').addEventListener('error',()=>{$('home-landscape').hidden=true;});
-  $('home-play').addEventListener('click',()=>{const m=MiaubitAchievements.nextMission(completedIds,current?.id);navigate(snapshot.total===JavaCourse.levels.length?'#map-9':snapshot.total?'#'+m.id:'#map-1');});
-  $('home-worlds').addEventListener('click',()=>navigate('#map-'+((current?.chapter??0)+1)));
-  for(const id of ['home-achievements','achievements-nav'])$(id).addEventListener('click',()=>navigate('#logros'));
+  $('achievements-nav').addEventListener('click',()=>navigate('#logros'));
   $('achievements-back').addEventListener('click',()=>navigate(backHash));
   for(const button of $('achievement-filters').children)button.addEventListener('click',()=>{filter=button.dataset.filter;renderCollection();});
   $('toast-open').addEventListener('click',()=>{closeToast();navigate('#logros');});$('toast-close').addEventListener('click',closeToast);
   $('achievement-toast').addEventListener('keydown',event=>{if(event.key==='Escape'){event.stopPropagation();closeToast();}});
  }
- globalThis.GameHub={init,show,ready(){ready=true;renderHome();},update(mission,completed,options){completedIds=new Set(completed);update(mission,completed,options);}};
+ globalThis.GameHub={init,show,update};
 })();

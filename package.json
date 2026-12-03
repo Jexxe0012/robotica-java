@@ -16,7 +16,8 @@
     "preview:cloudflare": "node scripts/cloudflare.mjs dev",
     "deploy:cloudflare": "node scripts/cloudflare.mjs deploy",
     "cloudflare": "node scripts/cloudflare.mjs",
-    "test:accounts": "node tests/accounts.mjs"
+    "test:accounts": "node tests/accounts.mjs",
+    "test:navigation": "node tests/navigation.mjs"
   },
   "dependencies": {
     "@clerk/backend": "3.35.1",
