@@ -24,7 +24,7 @@
  function renderRegions(state){
   const items=state.regions.map(region=>{
    const item=node('li'),link=node('a'),cells=node('span','cells');
-   link.href='./#'+(region.next??`map-${region.index+1}`);link.style.setProperty('--accent',accent(region.index));
+   link.href='/aventura.html#'+(region.next??`map-${region.index+1}`);link.style.setProperty('--accent',accent(region.index));
    link.title=`${regionName(region.index)}: ${region.done} de ${region.total}`;
    link.setAttribute('aria-label',region.next?`${regionName(region.index)}: ${region.done} de ${region.total} misiones. Continuar en la misión ${missionNumber(region.next)}.`:`${regionName(region.index)}: región completa.`);
    for(let i=0;i<region.total;i++){const cell=node('i');if(i<region.done){cell.className='on';cell.style.setProperty('--n',region.index*3+i);}cells.append(cell);}
@@ -58,7 +58,7 @@
    gate.dataset.state='locked';$('gate-label').textContent='TALLER CERRADO';
    $('gate-title').textContent='Completa las 90 misiones para abrir el taller';
    $('gate-text').textContent=`Llevas ${state.done} de 90. ${state.missing===1?'Te falta 1 misión':`Te faltan ${state.missing} misiones`}: cada proyecto usa lo que aprendes en la aventura.`;
-   next.hidden=false;next.href='./#'+state.next;next.textContent=`Continuar en la misión ${missionNumber(state.next)}`;
+   next.hidden=false;next.href='/aventura.html#'+state.next;next.textContent=`Continuar en la misión ${missionNumber(state.next)}`;
   }
  }
  function projectCard(project,index,state){
@@ -74,7 +74,7 @@
   project.levels.forEach((level,i)=>{
    const item=node('li'),body=node('div'),missions=node('p','missions');
    missions.append(node('span','missions-label','Aprendido en'));
-   for(const id of level.missions){const link=node('a','',`m${missionNumber(id)}`);link.href='./#'+id;link.setAttribute('aria-label',`Repasar la misión ${missionNumber(id)}`);missions.append(link);}
+   for(const id of level.missions){const link=node('a','',`m${missionNumber(id)}`);link.href='/aventura.html#'+id;link.setAttribute('aria-label',`Repasar la misión ${missionNumber(id)}`);missions.append(link);}
    const done=!!progress?.done.includes(i),heading=node('strong','',level.title);
    if(status[0]==='open'&&!MiaubitLevels.get(project.id,i))heading.append(node('span','soon-tag','Pronto'));
    body.append(heading,node('p','',level.activity),missions);item.append(node('span',done?'level-number done':'level-number',done?'✓':String(i+1)),body);levels.append(item);
@@ -96,6 +96,7 @@
   failed=false;completed=null;render();
   try{
    await MiaubitAccount.ready;
+   if(!MiaubitAccount.canPlay)return;
    if(!MiaubitAccount.user){completed=MiaubitProgressCache.read(MiaubitAccount.storage(),'guest').completed;}else{
    const response=await MiaubitAccount.request('/api/progress',{signal:controller.signal});if(!response.ok)throw new Error();
    const data=await response.json();if(!Array.isArray(data.completed))throw new Error();

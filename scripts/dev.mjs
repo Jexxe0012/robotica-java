@@ -23,6 +23,7 @@ const account=await accountBrowser();
 const server=http.createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://127.0.0.1:4173');
+  if(['/cuenta','/cuenta.html'].includes(url.pathname)){res.writeHead(302,{location:'/'+url.search,'cache-control':'no-store'});res.end();return;}
   if(url.pathname.startsWith('/api/')){
    const chunks=[];for await(const chunk of req)chunks.push(chunk);
    const request=new Request(url,{method:req.method,headers:req.headers,...(!['GET','HEAD'].includes(req.method)?{body:Buffer.concat(chunks)}:{})});
@@ -33,7 +34,7 @@ const server=http.createServer(async(req,res)=>{
    }else result=new Response('Not found',{status:404});
    res.writeHead(result.status,Object.fromEntries(result.headers));res.end(await result.text());return;
   }
-  const name=url.pathname==='/'?'index.html':url.pathname.slice(1);
+  const name=url.pathname==='/'?'index.html':['/aventura','/proyectos'].includes(url.pathname)?url.pathname.slice(1)+'.html':url.pathname.slice(1);
   if(!files.has(name)){res.writeHead(404);res.end();return;}
   const data=name==='account.js'?account:name==='phaser.js'?await readFile('node_modules/phaser/dist/phaser.min.js'):await readFile(path.join('web',name));
   res.writeHead(200,{'content-type':types[path.extname(name)]??'application/octet-stream','cache-control':'no-store'});res.end(data);

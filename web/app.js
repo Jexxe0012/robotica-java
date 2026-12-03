@@ -6,6 +6,7 @@ const completed=new Set(),drafts=new Map(),arrangements=new Map(),predictions=ne
 let current=levels.find(m=>m.id===location.hash.slice(1))??levels[(Math.min(9,Math.max(1,Number(location.hash.match(/^#map-(\d+)$/)?.[1])||1))-1)*10],result=null,cursor=-1,timer=null,hintCount=0,touched=false;
 let saveTimer=null,saving=false,revision=0,savedRevision=0,shownCode=null;
 let progressOwner=null;
+const resumeChapter=!/^#(?:m\d{2}|map-\d+|logros|mission-title|journey-title|achievements-title)$/.test(location.hash);
 
 function node(tag,text,className){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(className)el.className=className;return el;}
 function setPlayback(state){
@@ -102,7 +103,7 @@ async function flushSave(){
 }
 async function loadProgress(){
  try{
-  await MiaubitAccount.ready;progressOwner=MiaubitAccount.owner();
+  await MiaubitAccount.ready;if(!MiaubitAccount.canPlay)return;progressOwner=MiaubitAccount.owner();
   const cache=MiaubitProgressCache.read(MiaubitAccount.storage(),progressOwner);
   for(const id of cache.completed)completed.add(id);
   if(cache.pending&&revision===savedRevision)revision++;
@@ -113,12 +114,12 @@ async function loadProgress(){
    const remote=await response.json();if(!Array.isArray(remote.completed))throw new Error('Invalid progress');
    data=MiaubitProgressCache.merge(remote,cache);for(const id of data.completed)completed.add(id);
   }
-  if(!touched&&['home','achievements'].includes(document.body.dataset.view)){const last=levels.find(m=>m.id===data.lastMission);if(last)select(last);}
+  if(!touched&&resumeChapter){const last=levels.find(m=>m.id===data.lastMission);if(last)select(last);history.replaceState(null,'','#map-'+(current.chapter+1));}
   backupProgress();renderRoute();
   if(!MiaubitAccount.user)saveMessage('Modo invitado: avance solo en esta pestaña. Entra antes de empezar para guardarlo en línea.');
   else if(revision>savedRevision)await flushSave();else saveMessage('Avance sincronizado con tu cuenta.');
  }catch(error){renderRoute();saveMessage(error.status===401?'Tu sesión terminó. Entra de nuevo para recuperar tu avance.':'No pudimos cargar el avance en línea. Conservamos el respaldo de esta cuenta en este dispositivo.');$('save-retry').hidden=false;}
- finally{GameHub.ready();}
+ finally{document.body.dataset.progressReady='true';}
 }
 $('pause-button').addEventListener('click',()=>{stop();$('run-button').focus({preventScroll:true});});
 $('step-button').addEventListener('click',()=>{

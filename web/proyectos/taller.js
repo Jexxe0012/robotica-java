@@ -41,6 +41,7 @@
  }
  async function initialize(){
   await MiaubitAccount.ready;
+  if(!MiaubitAccount.canPlay)return;
   const local=readBackup();saved=L.restore(local?.state);cloudVersion=local?.version??0;pending=local?.pending===true;
   try{
    const legacy=JSON.parse(localStorage.getItem('miaubit-proyectos-v1')??'null');$('project-import').hidden=!Object.keys(L.restore(legacy).projects).length;
@@ -224,7 +225,7 @@
    return pip;
   }));
   const learned=$('learned');learned.replaceChildren(node('span','missions-label','Aprendido en'));learned.classList.add('missions');
-  for(const id of info.missions){const link=node('a','',`m${Number(id.slice(1))}`);link.href='./#'+id;link.setAttribute('aria-label',`Repasar la misión ${Number(id.slice(1))} en la aventura`);learned.append(link);}
+  for(const id of info.missions){const link=node('a','',`m${Number(id.slice(1))}`);link.href='/aventura.html#'+id;link.setAttribute('aria-label',`Repasar la misión ${Number(id.slice(1))} en la aventura`);learned.append(link);}
  }
  // Explorer: folders first, then files; a folder is where new items are created.
  function renderTree(){
