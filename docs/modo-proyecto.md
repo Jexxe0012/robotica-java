@@ -11,7 +11,7 @@ Se desbloquea al completar las 90 misiones. La primera versión incluye **tres p
 | **Solo lo visto en las 90 misiones** | Cada nivel indica las misiones donde se aprendió lo que usa. Combinar conceptos vistos está permitido (por ejemplo, un atributo de tipo `String`); la sintaxis o las ideas de Java que no aparecen en las misiones no se usan. |
 | **El modo aventura no se modifica** | El Modo Proyecto vive en su propia página y carpeta. Los archivos compartidos solo reciben las líneas listadas en [Archivos compartidos](#archivos-compartidos). |
 | **Desbloqueo con las 90 misiones** | La página lee `GET /api/progress` sin escribir en él. Mientras falten misiones, muestra cuántas quedan. Solo el servidor local (`127.0.0.1`) permite desbloquearlo para desarrollar. |
-| **Guardado en el navegador** | El avance y el código de los proyectos se guardan en el navegador. Guardarlos por usuario en D1 es una etapa futura, fuera de este plan. |
+| **Guardado por jugador** | El avance y el código tienen un respaldo local separado por cuenta y se sincronizan con D1 mediante `/api/projects`. Un control de versiones evita que un dispositivo sobrescriba cambios más nuevos. Como invitado se guardan solo en la pestaña. Consulta [cuentas y despliegue](cuentas-y-cloudflare.md). |
 
 Construcciones que **no** se usan porque ninguna misión las enseña: `else if` (se escriben condiciones `if` independientes), `switch`, `package`, `import`, excepciones, expresiones lambda, eventos y frameworks como Swing o JavaFX. El intérprete tampoco admite la mayoría de ellas.
 

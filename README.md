@@ -2,6 +2,8 @@
 
 Aventura educativa en español con **90 misiones**, construida a partir de la primera versión Huerto Java. Se aprende a leer, predecir, ordenar, depurar y escribir código, con Miaubit en un entorno 2D pixel art y un inspector de variables, objetos, referencias y llamadas.
 
+La integración de **cuentas propias con Clerk** y el despliegue independiente en **Cloudflare Workers + D1** incorpora registro, inicio de sesión con correo o Google, respaldos separados por cuenta y sincronización de misiones y proyectos. Requiere configurar las aplicaciones reales antes de habilitar las cuentas. Consulta [configuración, arquitectura y verificación del login](docs/cuentas-y-cloudflare.md).
+
 - **Repositorio:** [Jexxe0012/robotica-java](https://github.com/Jexxe0012/robotica-java).
 - **Despliegue privado:** [Abrir Robótica Java](https://huerto-java-josue.sandobaljosue16.chatgpt.site).
 - **Comprobaciones automáticas:** [GitHub Actions](https://github.com/Jexxe0012/robotica-java/actions).
