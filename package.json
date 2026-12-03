@@ -13,8 +13,9 @@
     "test:achievements": "node tests/achievements.mjs",
     "test:projects": "node tests/projects.mjs",
     "build:cloudflare": "node scripts/build.mjs --cloudflare",
-    "preview:cloudflare": "wrangler dev",
-    "deploy:cloudflare": "wrangler deploy",
+    "preview:cloudflare": "node scripts/cloudflare.mjs dev",
+    "deploy:cloudflare": "node scripts/cloudflare.mjs deploy",
+    "cloudflare": "node scripts/cloudflare.mjs",
     "test:accounts": "node tests/accounts.mjs"
   },
   "dependencies": {

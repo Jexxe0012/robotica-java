@@ -57,10 +57,10 @@ import {esES} from '@clerk/localizations';
     loadScript(`https://${domain}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`,{'data-clerk-publishable-key':config.publishableKey}),
    ]);
    clerk=window.Clerk;await clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor},localization:esES,appearance});
-   const current=clerk.user;
+   const current=clerk.session?.status==='active'?clerk.user:null;
    user=current?{id:current.id,name:current.firstName??current.username??current.primaryEmailAddress?.emailAddress??'Tu cuenta'}:null;
    initialId=user?.id??null;
-   clerk.addListener(({user:next})=>{if((next?.id??null)!==initialId)location.reload();});
+   clerk.addListener(({user:next,session})=>{const id=session?.status==='active'?next?.id??null:null;if(id!==initialId)location.reload();});
    render();
    if(page){
     $('account-continue').href=returnPath();

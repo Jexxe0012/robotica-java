@@ -6,7 +6,7 @@ Esta integración usa **Clerk** para registro, inicio de sesión con correo o no
 
 El código está en `feat/clerk-player-accounts`. Los integrantes crearon las cuentas de Cloudflare y Clerk y eligieron correo, nombre de usuario, Google y Apple. La aplicación existente de Clerk **Miaubit** quedó enlazada mediante el CLI oficial; las claves de desarrollo están en `.env` (ignorado por Git) y en los secretos del Worker. Se creó la base `miaubit-progress` y se aplicaron las dos migraciones. No se migraron datos del Site privado.
 
-La dirección gratuita elegida para las pruebas del evento es <https://miaubit.robotica-java.workers.dev>. Esta instalación usa la instancia **de desarrollo** de Clerk: no equivale a configurar su instancia de producción. La pantalla muestra esa condición. Se verificaron en el navegador los formularios reales: acceso con correo o usuario, botones Google y Apple y registro con usuario, correo y contraseña. La creación de la primera cuenta real de jugador y la recuperación de su progreso entre dispositivos deben comprobarse con los integrantes.
+La dirección gratuita elegida para las pruebas del evento es <https://miaubit.robotica-java.workers.dev>. Esta instalación usa la instancia **de desarrollo** de Clerk: no equivale a configurar su instancia de producción. La pantalla muestra esa condición. Se verificaron en el navegador los formularios reales: acceso con correo o usuario, botones Google y Apple y registro con usuario, correo y contraseña. También se verificó el servidor publicado con una cuenta técnica temporal, dos sesiones independientes emitidas por el frontend de Clerk, restauración de misiones y código de proyectos y rechazo de un guardado de proyecto desactualizado. La cuenta técnica, sus sesiones y sus datos en D1 se retiraron al terminar. Los integrantes deben comprobar la autorización de sus propias cuentas de Google/Apple y el flujo en sus dispositivos antes del evento.
 
 ## Crear y configurar Clerk
 
@@ -27,8 +27,8 @@ Referencias oficiales: [inicio con JavaScript](https://clerk.com/docs/js-fronten
 Desde una cuenta de Cloudflare creada por los integrantes:
 
 ```sh
-npx wrangler login
-npx wrangler d1 create miaubit-progress
+npm run cloudflare -- login
+npm run cloudflare -- d1 create miaubit-progress
 ```
 
 Copiar el **database_id real** devuelto por el segundo comando a `wrangler.jsonc`, sustituyendo el arreglo vacío por el binding siguiente. No inventar un identificador:
@@ -45,12 +45,12 @@ Copiar el **database_id real** devuelto por el segundo comando a `wrangler.jsonc
 Configurar `APP_ORIGIN` con el origen HTTPS exacto del juego, sin ruta, tanto para las verificaciones del servidor como para la configuración de dominios de Clerk. `CLERK_PUBLISHABLE_KEY` y `CLERK_SECRET_KEY` ya están configuradas como secretos del Worker. Para otra instalación, la pública también puede ser una variable de runtime; la clave secreta siempre se configura como secreto:
 
 ```sh
-npx wrangler secret put CLERK_SECRET_KEY
-npx wrangler d1 migrations apply miaubit-progress --remote
+npm run cloudflare -- secret put CLERK_SECRET_KEY
+npm run cloudflare -- d1 migrations apply miaubit-progress --remote
 npm run deploy:cloudflare
 ```
 
-El comando de secreto pide el valor de forma interactiva. Nunca ponerlo en argumentos, commits, capturas ni mensajes. Las variables/secrets también pueden configurarse desde el panel del Worker. Publicar con los valores definitivos aplicados y verificar el origen real. `npm run deploy:cloudflare` ejecuta el build automáticamente mediante Wrangler. `npx wrangler deploy --dry-run` solo construye y valida el paquete, sin publicarlo.
+El comando de secreto pide el valor de forma interactiva. Nunca ponerlo en argumentos, commits, capturas ni mensajes. Las variables/secrets también pueden configurarse desde el panel del Worker. Publicar con los valores definitivos aplicados y verificar el origen real. `npm run deploy:cloudflare` ejecuta el build automáticamente mediante Wrangler. `npm run deploy:cloudflare -- --dry-run` solo construye y valida el paquete, sin publicarlo. Los comandos npm usan `scripts/cloudflare.mjs` para reutilizar la autorización local de Wrangler en `.sites-runtime/cloudflare-config`, excluida de Git. En otro equipo, iniciar sesión de nuevo con `npm run cloudflare -- login`.
 
 `npm run build:cloudflare` produce los recursos en `dist/public`. Phaser y las ilustraciones son archivos estáticos, separados del Worker. Solo `/api/*` pasa primero por el servidor. El comando `npm run build` conserva el formato anterior de OpenAI Sites para la instalación existente.
 
