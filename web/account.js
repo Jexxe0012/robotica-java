@@ -1,0 +1,95 @@
+import {esES} from '@clerk/localizations';
+
+(() => {
+ const $=id=>document.getElementById(id),page=document.body.dataset.accountPage==='true';
+ let user=null,provider='clerk',configured=false,error=false,clerk=null,initialId;
+ const appearance={variables:{colorPrimary:'#d59b48',colorBackground:'#13221f',colorInputBackground:'#0a1613',colorInputText:'#e3eee7',colorText:'#e3eee7',colorTextSecondary:'#b4c9bd',colorDanger:'#ffb4ad',borderRadius:'0.5rem',fontFamily:'system-ui, sans-serif',fontSize:'1rem'}};
+ const owner=()=>user?.id??'guest';
+ const storage=()=>{try{return user?localStorage:sessionStorage;}catch{return null;}};
+ function render(){
+  for(const el of document.querySelectorAll('[data-account-name]'))el.textContent=user?user.name:'Tu aventura, contigo';
+  for(const el of document.querySelectorAll('[data-account-guest]'))el.hidden=!!user;
+  for(const el of document.querySelectorAll('[data-account-signed]'))el.hidden=!user;
+  for(const el of document.querySelectorAll('[data-account-status]'))el.textContent=user?'Cuenta conectada. Preparando tu avance…':configured?'Entra o crea una cuenta para guardar tu avance en línea.':'Puedes probar el juego. El guardado con cuenta aún no está disponible.';
+  if(!page)return;
+  $('account-loading').hidden=true;
+  $('account-unavailable').hidden=configured&&!error;
+  $('account-unavailable-text').textContent=error?'No pudimos conectar con las cuentas. Revisa tu conexión y vuelve a intentarlo.':'Las cuentas todavía no están disponibles en esta versión. Puedes probar el juego como invitado.';
+  $('account-welcome').hidden=!user;
+  $('account-choice').hidden=!configured||!!user||error;
+  if(user)$('account-display-name').textContent=user.name;
+ }
+ function report(message){for(const el of document.querySelectorAll('[data-account-status]'))el.textContent=message;}
+ function loadScript(src,attributes={}){return new Promise((resolve,reject)=>{
+  const script=document.createElement('script');script.src=src;script.async=true;script.crossOrigin='anonymous';
+  for(const [key,value]of Object.entries(attributes))script.setAttribute(key,value);
+  const timer=setTimeout(()=>reject(new Error('Clerk timeout')),12000);
+  script.onload=()=>{clearTimeout(timer);resolve();};script.onerror=()=>{clearTimeout(timer);reject(new Error('Clerk unavailable'));};document.head.append(script);
+ });}
+ function returnPath(){const value=new URLSearchParams(location.search).get('return')??'/#home';try{const url=new URL(value,location.origin);return url.origin===location.origin&&!url.pathname.endsWith('/cuenta.html')?url.pathname+url.search+url.hash:'/#home';}catch{return '/#home';}}
+ function accountURL(mode='sign-in'){
+  const next=location.pathname+location.search+location.hash;
+  return '/cuenta.html?mode='+mode+'&return='+encodeURIComponent(next);
+ }
+ function widget(mode){
+  if(!clerk||user||!page)return;
+  clerk.unmountSignIn($('account-widget'));clerk.unmountSignUp($('account-widget'));
+  const next=returnPath(),base='/cuenta.html?return='+encodeURIComponent(next);
+  for(const el of document.querySelectorAll('[data-auth-mode]'))el.setAttribute('aria-pressed',String(el.dataset.authMode===mode));
+  const props={routing:'hash',appearance,signInUrl:base+'&mode=sign-in',signUpUrl:base+'&mode=sign-up',forceRedirectUrl:next,signInForceRedirectUrl:next,signUpForceRedirectUrl:next};
+  if(mode==='sign-up')clerk.mountSignUp($('account-widget'),props);else clerk.mountSignIn($('account-widget'),props);
+ }
+ async function initialize(){
+  try{
+   const response=await fetch('/api/auth/config',{cache:'no-store',signal:AbortSignal.timeout(7000)});if(!response.ok)throw new Error('Auth config');
+   const config=await response.json();provider=config.provider;configured=config.configured===true;
+   if(provider==='sites'){
+    user=config.user??null;render();
+    for(const el of document.querySelectorAll('[data-auth-link]')){el.href='/signin-with-chatgpt?return_to='+encodeURIComponent('/#home');el.textContent='Entrar con ChatGPT';el.target='_top';}
+    return;
+   }
+   if(!configured){render();return;}
+   const domain=atob(config.publishableKey.split('_')[2]).slice(0,-1);
+   if(!/^[a-z0-9.-]+$/i.test(domain))throw new Error('Invalid Clerk domain');
+   // Official Clerk browser distribution. The backend exposes only the public key.
+   await Promise.all([
+    loadScript(`https://${domain}/npm/@clerk/ui@1/dist/ui.browser.js`),
+    loadScript(`https://${domain}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`,{'data-clerk-publishable-key':config.publishableKey}),
+   ]);
+   clerk=window.Clerk;await clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor},localization:esES,appearance});
+   const current=clerk.user;
+   user=current?{id:current.id,name:current.firstName??current.primaryEmailAddress?.emailAddress??'Tu cuenta'}:null;
+   initialId=user?.id??null;
+   clerk.addListener(({user:next})=>{if((next?.id??null)!==initialId)location.reload();});
+   render();
+   if(page){
+    $('account-continue').href=returnPath();
+    widget(new URLSearchParams(location.search).get('mode')==='sign-up'?'sign-up':'sign-in');
+   }
+  }catch{error=true;render();}
+ }
+ async function request(path,init={}){
+  await ready;
+  const headers=new Headers(init.headers);
+  if(provider==='clerk'){
+   const token=await clerk?.session?.getToken();
+   if(!token)throw Object.assign(new Error('Inicia sesión para guardar tu avance.'),{status:401});
+   headers.set('authorization','Bearer '+token);
+  }
+  return fetch(path,{...init,headers,credentials:'same-origin',cache:'no-store'});
+ }
+ for(const el of document.querySelectorAll('[data-auth-link]')){
+  el.href=accountURL(el.dataset.authLink);
+  el.addEventListener('click',()=>{if(provider==='clerk')el.href=accountURL(el.dataset.authLink);});
+ }
+ for(const el of document.querySelectorAll('[data-auth-mode]'))el.addEventListener('click',()=>{
+  const mode=el.dataset.authMode;history.replaceState(null,'','/cuenta.html?mode='+mode+'&return='+encodeURIComponent(returnPath()));widget(mode);
+ });
+ for(const el of document.querySelectorAll('[data-account-signout]'))el.addEventListener('click',async()=>{
+  if(!clerk)return;
+  el.disabled=true;
+  try{await clerk.signOut({redirectUrl:'/#home'});}catch{el.disabled=false;report('No pudimos cerrar sesión. Vuelve a intentarlo.');}
+ });
+ const ready=initialize();
+ window.MiaubitAccount={ready,request,owner,storage,report,get user(){return user;},get configured(){return configured;},get provider(){return provider;}};
+})();

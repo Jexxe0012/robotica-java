@@ -48,7 +48,7 @@ const db=new DatabaseSync(':memory:');for(const file of (await readdir('drizzle'
 const binding={prepare(sql){let values=[];return {bind(...v){values=v;return this;},async all(){return {results:db.prepare(sql).all(...values)};},async first(){return db.prepare(sql).get(...values)??null;},run(){return db.prepare(sql).run(...values);}};},async batch(queries){db.exec('BEGIN');try{const rows=queries.map(q=>q.run());db.exec('COMMIT');return rows;}catch(e){db.exec('ROLLBACK');throw e;}}};
 const ids=new Set(levels.map(m=>m.id));
 const request=(method,user='test-a',data,headers={})=>new Request('https://test.example/api/progress',{method,headers:{...(user?{'oai-authenticated-user-id':user}:{}),...(data?{'content-type':'application/json'}:{}),...headers},...(data?{body:JSON.stringify(data)}:{})});
-const api=req=>progressAPI(req,{DB:binding},ids);
+const api=req=>progressAPI(req,{DB:binding},ids,req.headers.get('oai-authenticated-user-id'));
 assert.equal((await api(request('GET',null))).status,401);
 assert.equal((await api(request('POST','test-a',{mission:'m01',completed:['m01','m52']}))).status,200);
 assert.equal((await api(request('POST','test-a',{mission:'m02',completed:[]}))).status,200);
@@ -59,8 +59,8 @@ assert.equal((await api(request('POST','test-a',{mission:'m01',completed:['inval
 assert.equal((await api(request('POST','test-a',{mission:'m01',completed:[]},{origin:'https://evil.example'}))).status,403);
 assert.equal((await api(request('POST','test-a',{mission:'m01',completed:[]},{'sec-fetch-site':'cross-site'}))).status,403);
 assert.equal((await api(request('DELETE'))).status,405);
-assert.equal((await progressAPI(request('GET'),{},ids)).status,503);
+assert.equal((await progressAPI(request('GET'),{},ids,'test-a')).status,503);
 assert.equal((await api(new Request('https://test.example/api/progress',{method:'POST',headers:{'oai-authenticated-user-id':'test-a','content-type':'application/json'},body:'{oops'}))).status,400);
-const oldError=console.error;console.error=()=>{};try{assert.equal((await progressAPI(request('GET'),{DB:{prepare(){throw new Error('offline');}}},ids)).status,503);}finally{console.error=oldError;}
+const oldError=console.error;console.error=()=>{};try{assert.equal((await progressAPI(request('GET'),{DB:{prepare(){throw new Error('offline');}}},ids,'test-a')).status,503);}finally{console.error=oldError;}
 db.close();
 console.log(`PASS: 90 reference solutions, ${wrong} unsolved starters/orderings, Java semantics and isolated persistent progress.`);

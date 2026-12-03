@@ -5,3 +5,9 @@
 !web/proyectos/assets/*.png
 node_modules/
 dist/
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+.wrangler/
