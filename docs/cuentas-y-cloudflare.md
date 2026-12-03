@@ -4,7 +4,7 @@ Esta integración usa **Clerk** para registro, inicio de sesión con correo o no
 
 ## Estado de esta entrega
 
-El código está en `feat/clerk-player-accounts`. Los integrantes crearon las cuentas de Cloudflare y Clerk y eligieron correo, nombre de usuario, Google y Apple. La aplicación existente de Clerk **Miaubit** quedó enlazada mediante el CLI oficial; las claves de desarrollo están en `.env` (ignorado por Git) y en los secretos del Worker. Se creó la base `miaubit-progress` y se aplicaron las dos migraciones. No se migraron datos del Site privado.
+La integración de cuentas ya está incorporada en `main`. Los integrantes crearon las cuentas de Cloudflare y Clerk y eligieron correo, nombre de usuario, Google y Apple. La aplicación existente de Clerk **Miaubit** quedó enlazada mediante el CLI oficial; las claves de desarrollo están en `.env` (ignorado por Git) y en los secretos del Worker. Se creó la base `miaubit-progress` y se aplicaron las dos migraciones. No se migraron datos del Site privado.
 
 La dirección gratuita elegida para las pruebas del evento es <https://miaubit.robotica-java.workers.dev>. Esta instalación usa la instancia **de desarrollo** de Clerk: no equivale a configurar su instancia de producción. La pantalla muestra esa condición. Se verificaron en el navegador los formularios reales: acceso con correo o usuario, botones Google y Apple y registro con usuario, correo y contraseña. También se verificó el servidor publicado con una cuenta técnica temporal, dos sesiones independientes emitidas por el frontend de Clerk, restauración de misiones y código de proyectos y rechazo de un guardado de proyecto desactualizado. La cuenta técnica, sus sesiones y sus datos en D1 se retiraron al terminar. Los integrantes deben comprobar la autorización de sus propias cuentas de Google/Apple y el flujo en sus dispositivos antes del evento.
 
@@ -13,7 +13,7 @@ La dirección gratuita elegida para las pruebas del evento es <https://miaubit.r
 1. Crear una cuenta en <https://dashboard.clerk.com/> y una aplicación llamada **Miaubit**.
 2. Activar las opciones deseadas de correo, nombre de usuario y contraseña y las conexiones sociales de Google y Apple. Las opciones visibles en el formulario dependen de esa configuración real; no se dibujan botones que simulen conexiones no configuradas.
 3. Para probar localmente, usar la instancia de desarrollo y copiar `.env.example` a `.env`. Completar `CLERK_PUBLISHABLE_KEY` y `CLERK_SECRET_KEY` en ese archivo, desde el panel de Clerk. Mantener `APP_ORIGIN=http://127.0.0.1:4173`.
-4. Ejecutar `npm run dev` y abrir <http://127.0.0.1:4173/cuenta.html>. Comprobar correo, registro y Google con cuentas reales de prueba.
+4. Ejecutar `npm run dev` y abrir <http://127.0.0.1:4173/>. Comprobar correo, registro y Google con cuentas reales de prueba.
 5. Para producción, crear/configurar la instancia de producción de Clerk para el dominio final. Google requiere credenciales OAuth propias de Google Cloud en producción; las credenciales compartidas de desarrollo sirven para las pruebas. Registrar las URLs y dominios que indique el panel de Clerk. No presentar una instancia de desarrollo como lanzamiento de producción.
 
 Apple también necesita credenciales propias y una cuenta de Apple Developer para su configuración de producción. Activar su botón en la instancia de desarrollo no completa esa configuración. Referencia: [conexión con Apple](https://clerk.com/docs/guides/configure/auth-strategies/social-connections/apple).
@@ -52,7 +52,13 @@ npm run deploy:cloudflare
 
 El comando de secreto pide el valor de forma interactiva. Nunca ponerlo en argumentos, commits, capturas ni mensajes. Las variables/secrets también pueden configurarse desde el panel del Worker. Publicar con los valores definitivos aplicados y verificar el origen real. `npm run deploy:cloudflare` ejecuta el build automáticamente mediante Wrangler. `npm run deploy:cloudflare -- --dry-run` solo construye y valida el paquete, sin publicarlo. Los comandos npm usan `scripts/cloudflare.mjs` para reutilizar la autorización local de Wrangler en `.sites-runtime/cloudflare-config`, excluida de Git. En otro equipo, iniciar sesión de nuevo con `npm run cloudflare -- login`.
 
-`npm run build:cloudflare` produce los recursos en `dist/public`. Phaser y las ilustraciones son archivos estáticos, separados del Worker. Solo `/api/*` pasa primero por el servidor. El comando `npm run build` conserva el formato anterior de OpenAI Sites para la instalación existente.
+`npm run build:cloudflare` produce los recursos en `dist/public`. Phaser y las ilustraciones son archivos estáticos, separados del Worker. `/api/*` y las redirecciones antiguas `/cuenta` y `/cuenta.html` pasan primero por el servidor. El comando `npm run build` conserva el formato anterior de OpenAI Sites para la instalación existente.
+
+## Entrada al juego
+
+`/` sirve el login y registro. Una sesión activa continúa directamente a `/aventura.html#map`; `/?manage=1` permite consultar la cuenta o cerrar sesión. El mapa, las misiones y los proyectos esperan la comprobación de acceso antes de mostrarse. Los enlaces directos conservan su destino al solicitar el login; se admiten únicamente destinos del propio juego para impedir redirecciones externas.
+
+**Probar el juego sin cuenta** permite entrar explícitamente como invitado durante esa pestaña. Su avance sigue en `sessionStorage`, separado del guardado de las cuentas. Cerrar sesión elimina esa autorización de invitado y vuelve al login. `/cuenta.html` y `/cuenta` redirigen a la nueva entrada sin perder los parámetros.
 
 ## Identidad, persistencia y recuperación
 
@@ -70,4 +76,4 @@ El comando de secreto pide el valor de forma interactiva. Nunca ponerlo en argum
 
 `npm run test:accounts` usa firmas RSA reales de prueba y el SDK de Clerk, con SQLite real, para comprobar rechazo de tokens falsos/vencidos, origen incorrecto y suplantación por cabeceras, aislamiento entre usuarios, acumulación de misiones, control de versiones de proyectos y respaldos separados.
 
-Antes de compartir el enlace, completar estas pruebas con las cuentas y el dominio reales: crear cuenta con correo, entrar con Google, cerrar sesión, volver a entrar, completar una misión en un equipo y recuperarla en otro, comprobar los proyectos y probar un corte de conexión. Esas pruebas externas quedan pendientes hasta disponer de las cuentas y sus valores.
+Antes de compartir el enlace, completar estas pruebas con las cuentas y el dominio reales: crear cuenta con correo, entrar con Google, cerrar sesión, volver a entrar, completar una misión en un equipo y recuperarla en otro, comprobar los proyectos y probar un corte de conexión. La validación técnica del servidor ya se realizó con sesiones temporales; la comprobación de Google/Apple y del uso en dispositivos reales corresponde a los integrantes.

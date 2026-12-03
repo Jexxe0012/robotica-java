@@ -1,19 +1,21 @@
-# Inicio y logros de Miaubit
+# Acceso y logros de Miaubit
 
-La ruta inicial muestra **Las aventuras de Miaubit**, una pantalla de título inspirada en la portada del video del proyecto: paisaje del Alba oscurecido, tipografía de píxel, Miaubit y acciones para comenzar, continuar, explorar mundos y consultar logros. Reutiliza el personaje y el paisaje existentes.
+La ruta inicial muestra el acceso de **Las aventuras de Miaubit**, con opciones para iniciar sesión, crear una cuenta o probar como invitado. Al entrar se abre directamente el mapa de capítulos; la antigua pantalla de título se retiró junto con sus estilos y controles.
 
 ## Navegación
 
 | Ruta | Pantalla |
 | --- | --- |
-| Sin fragmento o `#home` | Inicio y diario de viaje |
-| `#map-1` a `#map-9` | Selección de misiones de cada región |
-| `#m01` a `#m90` | Misión y ejecución del programa |
-| `#logros` | Colección de logros |
+| `/` | Inicio de sesión o registro; una sesión activa continúa al mapa |
+| `/?manage=1` | Cuenta actual, continuar y cerrar sesión |
+| `/aventura.html#map-1` a `#map-9` | Selección de misiones de cada región |
+| `/aventura.html#m01` a `#m90` | Misión y ejecución del programa |
+| `/aventura.html#logros` | Colección de logros |
+| `/proyectos.html` | Modo Proyecto |
 
-`web/journey.js` mantiene las cuatro vistas y pausa la reproducción antes de navegar. El enlace de la marca vuelve al inicio; Mapa de capítulos conserva el acceso al selector. Al abrir los logros desde una misión y volver, se mantiene el programa, la predicción, el paso de ejecución y la explicación del resultado. La reproducción continúa únicamente cuando el jugador la solicita. Los enlaces directos a mapas y misiones siguen funcionando.
+`web/journey.js` mantiene las tres vistas del juego y pausa la reproducción antes de navegar. La marca y Mapa de capítulos vuelven al camino. Logros y Modo Proyecto están en la cabecera. Al abrir los logros desde una misión y volver, se mantiene el programa, la predicción, el paso de ejecución y la explicación del resultado. La reproducción continúa únicamente cuando el jugador la solicita.
 
-Comenzar aventura abre el primer mapa. Continuar aventura utiliza la última misión válida si sigue pendiente; si ya se resolvió, elige la primera misión sin completar. Con las 90 resueltas, ofrece volver a explorar. El botón espera la consulta inicial de progreso; un error o una espera de seis segundos permite continuar y muestra el estado de sincronización existente.
+Al abrir el mapa sin indicar un capítulo, se recupera la región de la última misión guardada. Los enlaces a una región o misión concreta tienen prioridad. Los enlaces antiguos de la raíz, como `/#m13`, conservan su destino al pasar por el login. Una visita directa al juego sin sesión ni entrada como invitado vuelve al acceso. El estado del juego permanece oculto mientras se revisa la sesión y el progreso no se carga ni escribe durante una redirección.
 
 ## Reglas de los 22 logros
 
@@ -33,8 +35,8 @@ Los logros dependen de las misiones completadas. No hay premios por tiempo, inte
 
 ## Interfaz y persistencia
 
-- `web/game-hub.js` conecta inicio, colección, filtros y notificaciones con el progreso del curso. Los emblemas son SVG de píxel definidos en código; no requieren nuevas descargas de imágenes.
-- `web/game-hub.css` conserva la paleta oscura y adapta la portada y la colección a escritorio y teléfono. El movimiento reducido desactiva animaciones.
+- `web/game-hub.js` conecta el botón de logros, la colección, los filtros y las notificaciones con el progreso del curso. Los emblemas son SVG de píxel definidos en código; no requieren nuevas descargas de imágenes.
+- `web/game-hub.css` conserva la paleta oscura y adapta la colección a escritorio y teléfono. El movimiento reducido desactiva animaciones.
 - `web/app.js` anuncia nuevos desbloqueos únicamente después de una misión resuelta. Repetir una finalización no vuelve a emitir el aviso.
 - Al sincronizar una cuenta se reconocen retroactivamente sus logros, sin mostrar una ráfaga de notificaciones. La colección distingue Conseguidos y Por descubrir y muestra el requisito y el progreso de cada uno.
 - El resultado de la misión incluye los logros nuevos y los anuncia con un estado accesible. El jugador puede cerrar el aviso o abrir la colección mientras lee el resultado.
@@ -43,16 +45,17 @@ No se creó una tabla ni un almacén paralelo de logros. Se derivan de los ident
 
 ## Carga y comprobación
 
-La portada carga un único paisaje cuando se muestra. La colección y los enlaces directos a misiones no descargan el paisaje del inicio. La escena Phaser se crea únicamente al entrar a una misión y se detiene en las otras vistas. Se conserva la caché versionada y la preparación de paisajes de capítulos.
+El login carga el retrato de Miaubit y el formulario de Clerk, sin Phaser ni el motor educativo. Los recursos del juego se cargan al abrir `aventura.html`. La escena Phaser se crea únicamente al entrar a una misión y se detiene en las otras vistas. Se conserva la caché versionada y la preparación de paisajes de capítulos.
 
 ```sh
 npm test
 npm run test:adventure
 npm run test:achievements
+npm run test:navigation
 npm run build
 node tests/assets.mjs
 ```
 
 `tests/achievements.mjs` verifica umbrales, duplicados, identificadores inválidos, tipos de reto, regiones independientes, POO, proyecto final y continuación. GitHub Actions incluye esta prueba y mantiene las 90 compilaciones/exportaciones Java.
 
-La comprobación local en navegador usa cuentas simuladas: inicio nuevo y con avance, filtros, fallo de predicción, desbloqueo, repetición sin duplicados, restauración después de recargar, logro de capítulo, campaña completa, retorno a una misión pausada, errores de red, escritorio y móvil. No modifica cuentas reales.
+`tests/navigation.mjs` comprueba el acceso con sesión o como invitado, las rutas antiguas, los destinos de retorno permitidos y la eliminación de la portada. La revisión local del cambio cubre login real, entrada como invitado, mapa y logros en escritorio y móvil. Los escenarios con sesión activa se comprueban con pruebas de las funciones de navegación; esta revisión no crea cuentas reales.

@@ -69,7 +69,7 @@ El generador se versiona en `tools/miaubit-arte/` sin cambios respecto de los or
 
 | Archivo | Cambio | Motivo |
 | --- | --- | --- |
-| `web/index.html` | Un enlace **Modo proyecto** en el menú de inicio, con la misma clase `primary` que el botón de la aventura, y la hoja `proyectos/inicio.css`, que solo le agrega la flecha y la separación | Única puerta de entrada desde la aventura, con el mismo peso visual que **Comenzar aventura** |
+| `web/aventura.html` | Un enlace **Modo Proyecto** en la cabecera, junto al acceso a logros | Entrada desde el mapa o una misión; la antigua portada y `proyectos/inicio.css` se retiraron |
 | `package.json` | Script `test:projects` | Ejecutar las pruebas del modo |
 | `.github/workflows/ci.yml` | Un paso con `npm run test:projects` | Validar el modo en cada pull request |
 | `.gitignore` | Excepción para `web/proyectos/assets/*.png` | Hoy se ignoran los PNG fuera de `web/assets/` |
@@ -179,7 +179,7 @@ Quedan para después: el guardado por usuario y una historia que conecte los tre
 - Cada nivel cita misiones existentes y su código no contiene construcciones excluidas (`else if`, `switch`, `package`, `import`).
 - La repetición de pulsaciones reproduce el mismo estado.
 - Los proyectos, niveles y misiones citadas coinciden con las tablas de este documento.
-- La página se empaqueta con URLs versionadas, carga todos los archivos del modo y el inicio tiene un único enlace a ella.
+- La página se empaqueta con URLs versionadas, carga todos los archivos del modo y la cabecera del juego tiene un único enlace a ella.
 - Solo `127.0.0.1`, `localhost` y `[::1]` permiten abrir el taller antes de tiempo, y la pantalla lo indica.
 
 Comandos de verificación; las pruebas de la aventura se ejecutan sin cambios:

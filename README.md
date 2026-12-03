@@ -12,9 +12,9 @@ El proyecto enseña Java, mientras que la aplicación web y el intérprete está
 
 ## La expedición de Miaubit
 
-El juego comienza en **Las aventuras de Miaubit**, una pantalla de título inspirada en la portada del video del proyecto. Permite comenzar, continuar una misión pendiente, explorar los mundos y abrir la colección de **22 logros**. Los logros reconocen el avance real: primeras misiones, tipos de reto, regiones completadas, proyectos y las 20 misiones de POO. Las cuentas con progreso previo los reciben retroactivamente. Consulta el [modelo, los requisitos y la navegación de inicio y logros](docs/home-and-achievements.md).
+El juego abre primero el **login**, con opciones para iniciar sesión, crear una cuenta o probar como invitado. Después se entra directamente al mapa, recuperando la región de la última misión guardada. Una sesión activa evita repetir el formulario. La cabecera reúne el acceso a la cuenta, Modo Proyecto y la colección de **22 logros**. Los logros reconocen el avance real: primeras misiones, tipos de reto, regiones completadas, proyectos y las 20 misiones de POO. Las cuentas con progreso previo los reciben retroactivamente. Consulta el [modelo, los requisitos y la navegación de inicio y logros](docs/home-and-achievements.md).
 
-El **Modo Proyecto** se abre desde el inicio al completar las 90 misiones. Propone tres proyectos por niveles para integrar lo aprendido construyendo programas completos con Miaubit, sin introducir Java que no aparezca en las misiones. Su taller permite crear carpetas y archivos, programar con errores ubicados por archivo y línea, y ejecutar con el mismo intérprete, viendo a Miaubit caminar en un escenario propio. Sus tres proyectos se juegan completos: El control de Miaubit, que termina con un control virtual dibujado desde las clases del jugador; La cosecha de cristales, que lo convierte en un juego con marcador, energía y meta; y Piloto automático, que empieza con un plano de clases y termina con Luna patrullando sola mientras Miaubit sigue el control. El generador del arte de Miaubit está en `tools/miaubit-arte/`. Vive en `web/proyectos.html` y `web/proyectos/`, separado del modo aventura, solo consulta el progreso existente y guarda el avance de los proyectos en el navegador. Consulta el [diseño, las reglas y las etapas del Modo Proyecto](docs/modo-proyecto.md).
+El **Modo Proyecto** se abre desde la cabecera del juego al completar las 90 misiones. Propone tres proyectos por niveles para integrar lo aprendido construyendo programas completos con Miaubit, sin introducir Java que no aparezca en las misiones. Su taller permite crear carpetas y archivos, programar con errores ubicados por archivo y línea, y ejecutar con el mismo intérprete, viendo a Miaubit caminar en un escenario propio. Sus tres proyectos se juegan completos: El control de Miaubit, que termina con un control virtual dibujado desde las clases del jugador; La cosecha de cristales, que lo convierte en un juego con marcador, energía y meta; y Piloto automático, que empieza con un plano de clases y termina con Luna patrullando sola mientras Miaubit sigue el control. El generador del arte de Miaubit está en `tools/miaubit-arte/`. Vive en `web/proyectos.html` y `web/proyectos/`, separado del modo aventura, consulta el progreso existente y sincroniza el avance y el código de proyectos con la cuenta. Consulta el [diseño, las reglas y las etapas del Modo Proyecto](docs/modo-proyecto.md).
 
 La interfaz presenta un camino de diez misiones por capítulo, ilustraciones pixel art y Miaubit como personaje del escenario. El mapa incluye las 90 misiones originales, permite explorar cualquier capítulo y marca las finalizaciones reales del usuario. La aventura utiliza los estados del intérprete para animar a los robots.
 
@@ -28,7 +28,7 @@ npm ci
 npm run dev
 ```
 
-Abrir `http://127.0.0.1:4173/` para ver el inicio. `#home` abre la portada y `#logros` la colección. El mapa admite enlaces como `#map-6`, y una misión puede abrirse directamente con `#m51`. La marca de la cabecera vuelve al inicio. Escape o **Mapa de capítulos** vuelve al camino y pausa la ejecución. **Pausar**, **Continuar**, **Paso a paso** y **Reiniciar prueba** permiten observar los cambios. La opción **Coordenadas** muestra las posiciones sin recargar la escena.
+Abrir `http://127.0.0.1:4173/` para iniciar sesión o registrarse. `/aventura.html#map-6` abre un capítulo, `/aventura.html#m51` una misión y `/aventura.html#logros` la colección. Los enlaces antiguos de la raíz conservan su destino al entrar. La marca de la cabecera vuelve al mapa; `/?manage=1` permite consultar la cuenta o cerrar sesión. Escape o **Mapa de capítulos** vuelve al camino y pausa la ejecución. **Pausar**, **Continuar**, **Paso a paso** y **Reiniciar prueba** permiten observar los cambios. La opción **Coordenadas** muestra las posiciones sin recargar la escena.
 
 `web/journey.js` se ocupa del camino de capítulos, la navegación, el HUD y la lista de casillas accesible. La interfaz se conecta directamente con una única escena reutilizable en `web/adventure-scene.js`: carga las capas de la región, marca destinos y estaciones, y anima los objetos robot entre posiciones. Los personajes creados por Java conservan su identidad visual; los objetos que no son robots aparecen en el inspector. El tablero se puede inspeccionar con el ratón, el tacto o las flechas del teclado. El motor entrega instantáneas del estado después de cada instrucción; Phaser solo las presenta y nunca ejecuta Java. Un reinicio coloca a los personajes en el estado inicial. El movimiento reducido del sistema desactiva las animaciones. El panel «Objetos y variables» permite inspeccionar la POO en cualquier misión. La rueda y los gestos verticales sobre el tablero desplazan la página.
 
@@ -54,14 +54,14 @@ El cambio de capítulo prepara y decodifica el paisaje antes de mostrarlo, antic
 | Aventura visual | Phaser, `web/adventure-scene.js`, `web/campaign.js`, Tiled JSON y SVG | Nueve escenarios, historias, restauración por capítulo, personajes y HUD conectados a la traza |
 | Motor educativo | Analizador e intérprete propios en JavaScript | Interpretar el subconjunto de Java, verificar operaciones y generar estados de ejecución |
 | Contenido y evaluación | Datos y funciones en `web/lessons.js` | Definir las 90 misiones, sus estados iniciales, soluciones de referencia y objetivos |
-| Inicio y logros | `web/achievements.js`, `web/game-hub.js` y `web/game-hub.css` | Pantalla de título, continuación, colección y desbloqueos derivados de las finalizaciones reales |
+| Acceso y logros | `web/account.js`, `shared/entry-routes.js`, `web/achievements.js` y `web/game-hub.js` | Login inicial, retorno seguro al juego, colección y desbloqueos derivados de las finalizaciones reales |
 | Guía didáctica | Generador de explicaciones en `web/lessons.js`, renderizado en `web/app.js` | Explicar cada concepto con palabras simples, relacionarlo con la misión y definir los símbolos que aparecen en su código |
 | Exportación | Generador de código Java en `web/export.js` | Construir `Mision.java`, con las clases del alumno y la API del robot |
 | Servidor de producción | Worker con API Fetch | Servir los recursos web y atender `/api/progress` |
 | Persistencia | Cloudflare D1, compatible con SQLite | Guardar finalizaciones y última misión por usuario |
 | Esquema | Drizzle ORM y Drizzle Kit | Definir tablas y generar migraciones; las consultas de la API usan D1 directamente |
 | Desarrollo y pruebas | Node.js 24 y SQLite integrado; JDK 21 para integración | Vista previa, pruebas, compilación de las exportaciones y build |
-| Publicación | OpenAI Sites | Aplicar migraciones, desplegar el Worker y controlar el acceso privado |
+| Publicación | Cloudflare Workers; OpenAI Sites para la instalación anterior | Servir el juego y la API, con cuentas Clerk y persistencia D1 en Cloudflare |
 
 ```mermaid
 flowchart LR
@@ -113,7 +113,8 @@ robotica-java/
 │   ├── achievements.mjs       # Umbrales, regiones, POO y continuación
 │   └── assets.mjs             # Recursos binarios y respuestas HTTP del Worker
 └── web/
-    ├── index.html             # Estructura y controles accesibles
+    ├── index.html             # Login, registro y entrada como invitado
+    ├── aventura.html          # Mapa, misiones y controles accesibles
     ├── styles.css             # Diseño de escritorio y móvil
     ├── app.js                 # Interacciones, reproducción y sincronización
     ├── journey.js             # Camino de niveles, navegación y casillas accesibles
@@ -123,8 +124,8 @@ robotica-java/
     ├── landscapes.js          # Preparación, carga anticipada y reutilización de paisajes
     ├── campaign.js            # Historias, paletas y progreso de las nueve regiones
     ├── achievements.js        # Catálogo y cálculo de los 22 logros
-    ├── game-hub.js            # Inicio, colección, filtros y avisos
-    ├── game-hub.css           # Portada y emblemas de fantasía retro
+    ├── game-hub.js            # Colección, filtros y avisos
+    ├── game-hub.css           # Colección y emblemas de fantasía retro
     ├── adventure-scene.js     # Escena Phaser, sprites y cámara
     ├── adventure-ui.js        # Historia, cuaderno y controles móviles
     ├── adventure-audio.js     # Sonidos opcionales sintetizados
