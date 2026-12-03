@@ -5,6 +5,7 @@ const names={predict:'Leer y predecir',order:'Ordenar instrucciones',fix:'Encont
 const completed=new Set(),drafts=new Map(),arrangements=new Map(),predictions=new Map();
 let current=levels.find(m=>m.id===location.hash.slice(1))??levels[(Math.min(9,Math.max(1,Number(location.hash.match(/^#map-(\d+)$/)?.[1])||1))-1)*10],result=null,cursor=-1,timer=null,hintCount=0,touched=false;
 let saveTimer=null,saving=false,revision=0,savedRevision=0,shownCode=null;
+let progressOwner=null;
 
 function node(tag,text,className){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(className)el.className=className;return el;}
 function setPlayback(state){
@@ -80,9 +81,45 @@ function focusTask(){
  const target=current.mode==='predict'?($('answers').querySelector('input:checked')??$('answers').querySelector('input')):current.mode==='order'?$('parsons').querySelector('button:not(:disabled)'):$('code-editor');
  target?.focus();
 }
-function queueSave(immediate=false){revision++;$('save-status').textContent='Cambios pendientes de guardar…';clearTimeout(saveTimer);if(immediate)flushSave();else saveTimer=setTimeout(flushSave,400);}
-async function flushSave(){if(saving)return;saving=true;$('save-retry').hidden=true;try{while(savedRevision<revision){const version=revision,body={mission:current.id,completed:[...completed]};$('save-status').textContent='Guardando en tu cuenta…';const response=await fetch('/api/progress',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),keepalive:true});if(!response.ok)throw new Error();const data=await response.json();if(!data.saved)throw new Error();savedRevision=version;}$('save-status').textContent='Avance guardado en tu cuenta.';}catch{$('save-status').textContent='Sin guardar. Conservamos tu avance en esta sesión.';$('save-retry').hidden=false;}finally{saving=false;}}
-async function loadProgress(){const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6000);try{const response=await fetch('/api/progress',{signal:controller.signal});if(!response.ok)throw new Error();const data=await response.json();if(!Array.isArray(data.completed))throw new Error();for(const id of data.completed)if(levels.some(m=>m.id===id))completed.add(id);if(!touched&&['home','achievements'].includes(document.body.dataset.view)){const last=levels.find(m=>m.id===data.lastMission);if(last)select(last);}renderRoute();if(!revision)$('save-status').textContent='Avance sincronizado con tu cuenta.';}catch{$('save-status').textContent='No pudimos cargar el avance. Puedes continuar y reintentar.';$('save-retry').hidden=false;}finally{clearTimeout(timeout);GameHub.ready();}}
+function saveMessage(text){$('save-status').textContent=text;MiaubitAccount.report(text);}
+function backupProgress(){if(!progressOwner)return false;return MiaubitProgressCache.write(MiaubitAccount.storage(),progressOwner,{completed:[...completed],lastMission:current.id,pending:revision>savedRevision});}
+function queueSave(immediate=false){revision++;backupProgress();saveMessage('Cambios pendientes de guardar…');clearTimeout(saveTimer);if(immediate)flushSave();else saveTimer=setTimeout(flushSave,400);}
+async function flushSave(){
+ if(saving)return;saving=true;$('save-retry').hidden=true;
+ try{
+  await MiaubitAccount.ready;progressOwner=MiaubitAccount.owner();
+  if(!MiaubitAccount.user){backupProgress();saveMessage('Modo invitado: avance solo en esta pestaña. Entra antes de empezar para guardarlo en línea.');return;}
+  while(savedRevision<revision){
+   const version=revision,body={mission:current.id,completed:[...completed]};backupProgress();saveMessage('Guardando en tu cuenta…');
+   const response=await MiaubitAccount.request('/api/progress',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),keepalive:true});
+   if(!response.ok)throw Object.assign(new Error('Save failed'),{status:response.status});
+   const data=await response.json();if(!data.saved)throw new Error('Save not confirmed');savedRevision=version;backupProgress();
+  }
+  saveMessage('Avance guardado en tu cuenta.');
+ }catch(error){
+  const backed=backupProgress();saveMessage(error.status===401?'Tu sesión terminó. Entra de nuevo para sincronizar tu avance.':backed?'Sin conexión. Tu avance está respaldado en este dispositivo y pendiente de sincronizar.':'No pudimos guardar. Mantén esta pestaña abierta y vuelve a intentarlo.');$('save-retry').hidden=false;
+ }finally{saving=false;}
+}
+async function loadProgress(){
+ try{
+  await MiaubitAccount.ready;progressOwner=MiaubitAccount.owner();
+  const cache=MiaubitProgressCache.read(MiaubitAccount.storage(),progressOwner);
+  for(const id of cache.completed)completed.add(id);
+  if(cache.pending&&revision===savedRevision)revision++;
+  let data=cache;
+  if(MiaubitAccount.user){
+   const response=await MiaubitAccount.request('/api/progress',{signal:AbortSignal.timeout(7000)});
+   if(!response.ok)throw Object.assign(new Error('Load failed'),{status:response.status});
+   const remote=await response.json();if(!Array.isArray(remote.completed))throw new Error('Invalid progress');
+   data=MiaubitProgressCache.merge(remote,cache);for(const id of data.completed)completed.add(id);
+  }
+  if(!touched&&['home','achievements'].includes(document.body.dataset.view)){const last=levels.find(m=>m.id===data.lastMission);if(last)select(last);}
+  backupProgress();renderRoute();
+  if(!MiaubitAccount.user)saveMessage('Modo invitado: avance solo en esta pestaña. Entra antes de empezar para guardarlo en línea.');
+  else if(revision>savedRevision)await flushSave();else saveMessage('Avance sincronizado con tu cuenta.');
+ }catch(error){renderRoute();saveMessage(error.status===401?'Tu sesión terminó. Entra de nuevo para recuperar tu avance.':'No pudimos cargar el avance en línea. Conservamos el respaldo de esta cuenta en este dispositivo.');$('save-retry').hidden=false;}
+ finally{GameHub.ready();}
+}
 $('pause-button').addEventListener('click',()=>{stop();$('run-button').focus({preventScroll:true});});
 $('step-button').addEventListener('click',()=>{
  touched=true;if(!start())return;AdventureUI.focusPlayback();nextStep();
@@ -109,7 +146,8 @@ $('code-editor').addEventListener('keydown',event=>{
  }
 });
 $('save-retry').addEventListener('click',async()=>{await loadProgress();if(revision>savedRevision)await flushSave();});
-window.addEventListener('pagehide',()=>{if(revision>savedRevision)fetch('/api/progress',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mission:current.id,completed:[...completed]}),keepalive:true}).catch(()=>{});});
+window.addEventListener('pagehide',()=>{backupProgress();if(revision>savedRevision&&MiaubitAccount.user)flushSave();});
+window.addEventListener('online',()=>{if(revision>savedRevision)flushSave();});
 $('download-java').addEventListener('click',()=>{try{const text=JavaExport.exportJava(current,source()),url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})),link=node('a');link.href=url;link.download='Mision.java';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);$('java-context').textContent='Mision.java generado con tu código actual.\n\njavac Mision.java\njava Mision\n\nLa API Robot está incluida; no necesita bibliotecas adicionales.';}catch(error){$('java-context').textContent='Corrige primero la sintaxis para generar el archivo: '+error.message;}});
 GameHub.init(hash=>AtlasAdventure.navigate(hash));AdventureUI.init();AtlasAdventure.init((mission,enter)=>select(mission,true,enter),stop);select(current);loadProgress();
 })();

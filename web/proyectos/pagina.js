@@ -95,9 +95,11 @@
   const current=++attempt,controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6000);
   failed=false;completed=null;render();
   try{
-   const response=await fetch('/api/progress',{signal:controller.signal,cache:'no-store'});if(!response.ok)throw new Error();
+   await MiaubitAccount.ready;
+   if(!MiaubitAccount.user){completed=MiaubitProgressCache.read(MiaubitAccount.storage(),'guest').completed;}else{
+   const response=await MiaubitAccount.request('/api/progress',{signal:controller.signal});if(!response.ok)throw new Error();
    const data=await response.json();if(!Array.isArray(data.completed))throw new Error();
-   if(current===attempt)completed=data.completed;
+   if(current===attempt)completed=data.completed;}
   }catch{if(current===attempt)failed=true;}
   finally{clearTimeout(timeout);}
   if(current===attempt){render();route();}
@@ -113,5 +115,6 @@
  $('gate-retry').addEventListener('click',load);
  $('gate-dev').addEventListener('click',()=>setDevMode(!devMode()));
  addEventListener('hashchange',route);
- renderStats();load();
+ addEventListener('miaubit:projects-imported',()=>{render();route();});
+ renderStats();MiaubitTaller.initialize().then(load);
 })();

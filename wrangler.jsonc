@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "miaubit",
+  "account_id": "76bc76835d9dbf590107e4c6739cf80b",
+  "main": "server/cloudflare.js",
+  "compatibility_date": "2026-12-02",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "dist/public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    "APP_ORIGIN": "https://miaubit.robotica-java.workers.dev"
+  },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "miaubit-progress",
+    "database_id": "a6dc60de-d1c6-47e3-a22f-40b5615b14ee",
+    "migrations_dir": "drizzle"
+  }],
+  "build": {"command": "npm run build:cloudflare"}
+}

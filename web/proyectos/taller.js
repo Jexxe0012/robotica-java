@@ -1,9 +1,10 @@
 'use strict';
-// Workshop screen: explorer, editor, run and objectives. Each project's workspace is saved in this browser.
+// Workshop screen: account-scoped backups and versioned cloud workspaces.
 (() => {
  const W=MiaubitWorkshop,L=MiaubitLevels,{projects}=MiaubitProjects,$=id=>document.getElementById(id);
- const KEY='miaubit-proyectos-v1',LINE=22,reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
- let saved=load(),project=null,entry=null,level=null,levelIndex=0,run=null,openFiles=[],current=null,folder='',creating=null;
+ const KEY='miaubit-proyectos-v2:',LINE=22,reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let saved=L.restore(null),project=null,entry=null,level=null,levelIndex=0,run=null,openFiles=[],current=null,folder='',creating=null;
+ let cloudVersion=0,cloudKnown=false,conflict=false,pending=false,syncing=false,editVersion=0;
  let hintIndex=0,doneTasks=new Set(),pendingDelete=null,resetArmed=false,escapeArmed=false,saveTimer,checkTimer,resetTimer;
  let runId=0,replay=null,session=null;
  const ARROWS={arriba:'▲',abajo:'▼',derecha:'▶',izquierda:'◀'},KEYS={ArrowUp:'arriba',ArrowDown:'abajo',ArrowRight:'derecha',ArrowLeft:'izquierda'};
@@ -13,10 +14,50 @@
  // Game files (like the Mando interface) are shown and opened read-only; they are never part of the workspace.
  const gameFiles=()=>level?.game??[],isGame=path=>gameFiles().some(f=>f.path===path);
  const textOf=path=>isGame(path)?gameFiles().find(f=>f.path===path).text:entry.workspace.files[path];
- function load(){try{return L.restore(JSON.parse(localStorage.getItem(KEY)??'null'));}catch{return L.restore(null);}}
+ function projectStatus(text){$('saved').textContent=text;$('project-sync-status').textContent=text;}
+ function readBackup(){try{return JSON.parse(MiaubitAccount.storage()?.getItem(KEY+MiaubitAccount.owner())??'null');}catch{return null;}}
+ function backup(){try{const storage=MiaubitAccount.storage();if(!storage)return false;storage.setItem(KEY+MiaubitAccount.owner(),JSON.stringify({state:saved,version:cloudVersion,pending}));return true;}catch{return false;}}
+ async function syncCloud(){
+  if(syncing||!MiaubitAccount.user||conflict)return;
+  syncing=true;
+  try{
+   if(!cloudKnown){
+    const response=await MiaubitAccount.request('/api/projects',{signal:AbortSignal.timeout(7000)});if(!response.ok)throw new Error();
+    const remote=await response.json();
+    if(pending&&remote.version!==cloudVersion){conflict=true;throw Object.assign(new Error(),{status:409});}
+    cloudVersion=remote.version;cloudKnown=true;
+   }
+   while(pending){
+    const edit=editVersion,response=await MiaubitAccount.request('/api/projects',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({state:saved,version:cloudVersion}),signal:AbortSignal.timeout(10000)});
+    if(!response.ok)throw Object.assign(new Error(),{status:response.status});
+    const result=await response.json();cloudVersion=result.version;pending=edit!==editVersion;backup();
+   }
+   projectStatus('Proyectos guardados en tu cuenta.');
+  }catch(error){
+   if(error.status===409){conflict=true;$('project-conflict').hidden=false;projectStatus('Hay cambios de otro dispositivo. Tu copia local sigue respaldada.');}
+   else projectStatus('Proyectos pendientes de sincronizar. Conservamos tu copia en este dispositivo.');
+   backup();
+  }finally{syncing=false;}
+ }
+ async function initialize(){
+  await MiaubitAccount.ready;
+  const local=readBackup();saved=L.restore(local?.state);cloudVersion=local?.version??0;pending=local?.pending===true;
+  try{
+   const legacy=JSON.parse(localStorage.getItem('miaubit-proyectos-v1')??'null');$('project-import').hidden=!Object.keys(L.restore(legacy).projects).length;
+  }catch{}
+  if(!MiaubitAccount.user){projectStatus('Modo invitado: proyectos solo en esta pestaña.');return;}
+  try{
+   const response=await MiaubitAccount.request('/api/projects',{signal:AbortSignal.timeout(7000)});if(!response.ok)throw new Error();
+   const remote=await response.json();
+   if(pending&&cloudVersion!==remote.version){conflict=true;$('project-conflict').hidden=false;projectStatus('Hay cambios de otro dispositivo. Conservamos tu copia local.');return;}
+   if(!pending)saved=L.restore(remote.state);
+   cloudVersion=remote.version;cloudKnown=true;backup();
+   if(pending)await syncCloud();else projectStatus('Proyectos sincronizados con tu cuenta.');
+  }catch{projectStatus('Sin conexión con tus proyectos. Conservamos el respaldo de esta cuenta.');}
+ }
  function persist(now=false){
   clearTimeout(saveTimer);
-  const write=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved));$('saved').textContent='Guardado en este navegador.';}catch{$('saved').textContent='Este navegador no permite guardar: tu avance se perderá al cerrar la página.';}};
+  const write=()=>{pending=true;editVersion++;const backed=backup();if(!backed)projectStatus('No hay respaldo local. Mantén esta pestaña abierta.');else if(!MiaubitAccount.user)projectStatus('Modo invitado: proyectos guardados solo en esta pestaña.');if(MiaubitAccount.user)syncCloud();};
   if(now)write();else saveTimer=setTimeout(write,400);
  }
  function say(text,tone='info'){const bubble=$('assistant');bubble.textContent=text;bubble.dataset.tone=tone;bubble.classList.remove('talk');void bubble.offsetWidth;bubble.classList.add('talk');}
@@ -415,5 +456,16 @@
  });
  code.addEventListener('blur',()=>{escapeArmed=false;});
  addEventListener('pagehide',()=>{if(project)persist(true);});
- globalThis.MiaubitTaller={open,close,finished:()=>L.finished(saved),progress:id=>saved.projects[id]??null};
+ $('project-backup-download').addEventListener('click',()=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify(saved,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='miaubit-proyectos-respaldo.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ });
+ $('project-use-cloud').addEventListener('click',()=>{
+  if(!confirm('¿Cargar los proyectos de tu cuenta? Descarga primero el respaldo si quieres conservar los cambios de este dispositivo.'))return;
+  MiaubitAccount.storage()?.removeItem(KEY+MiaubitAccount.owner());location.reload();
+ });
+ $('project-import').addEventListener('click',()=>{
+  try{const legacy=L.restore(JSON.parse(localStorage.getItem('miaubit-proyectos-v1')??'null'));saved.projects={...legacy.projects,...saved.projects};persist(true);$('project-import').hidden=true;dispatchEvent(new Event('miaubit:projects-imported'));}catch{projectStatus('No pudimos leer los proyectos anteriores de este navegador.');}
+ });
+ addEventListener('online',syncCloud);
+ globalThis.MiaubitTaller={open,close,initialize,finished:()=>L.finished(saved),progress:id=>saved.projects[id]??null};
 })();

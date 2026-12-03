@@ -34,6 +34,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Verificar 90 misiones y persistencia
         run: npm test
+      - name: Verificar cuentas y guardado por jugador
+        run: npm run test:accounts
       - name: Verificar mapa y progreso de aventura
         run: npm run test:adventure
       - name: Verificar logros y continuación de la aventura
@@ -46,3 +48,5 @@ jobs:
         run: npm run build
       - name: Verificar recursos pixel art y respuestas HTTP
         run: node tests/assets.mjs
+      - name: Construir recursos de Cloudflare
+        run: npm run build:cloudflare

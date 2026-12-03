@@ -87,7 +87,7 @@ assert.equal((await worker.fetch(new Request('https://example.test/?v='+ASSET_VE
 assert.equal((await worker.fetch(new Request('https://example.test/api/progress'),{})).headers.get('cache-control'),'no-store','Progress is never cached');
 const builtHTML=await (await worker.fetch(new Request('https://example.test/'),{})).text();
 assert(builtHTML.includes(`data-asset-version="${ASSET_VERSION}"`));
-for(const match of builtHTML.matchAll(/(?:src|href)="([^"#]+)"/g))if(!match[1].startsWith('data:'))assert(match[1].includes('?v='+ASSET_VERSION),match[1]+' versioned in HTML');
+for(const match of builtHTML.matchAll(/(?:src|href)="([^"#]+)"/g))if(!match[1].startsWith('data:'))assert.equal(new URL(match[1],'https://example.test/').searchParams.get('v'),ASSET_VERSION,match[1]+' versioned in HTML');
 
 // Runtime files must have an actual entry point, not just exist in web/.
 const html=await readFile('web/index.html','utf8'),runtime=await readdir('web');
