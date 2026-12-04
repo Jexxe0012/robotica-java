@@ -4,6 +4,8 @@ Aventura educativa en español con **90 misiones**, construida a partir de la pr
 
 La identidad del sitio usa el símbolo de Miaubit y el nombre **Las aventuras de Miaubit** en el acceso, la historia y los proyectos. Consulta los [archivos y criterios de la marca](docs/branding.md).
 
+El [workshop de IxDF San Salvador del 5 de diciembre de 2026](docs/workshop-ixdf.md) cuenta con enlaces directos a las rondas y una tarjeta descargable del evento desde el menú después de iniciar sesión.
+
 La integración de **cuentas propias con Clerk** y el despliegue independiente en **Cloudflare Workers + D1** incorpora registro, acceso con correo o nombre de usuario, Google y Apple, respaldos separados por cuenta y sincronización de misiones y proyectos. El [sitio de pruebas para el evento](https://miaubit.aventuras-miaubit.workers.dev) usa la instancia de desarrollo de Clerk. Consulta [configuración, arquitectura y verificación del login](docs/cuentas-y-cloudflare.md).
 
 El equipo mantiene el proyecto completo: interfaz, API, base de datos y despliegue. El backend utiliza Workers y D1; Clerk administra la identidad y las contraseñas. El [contrato de integración](docs/backend-contract.md) detalla endpoints, formatos, identidad, revisiones y pruebas. `shared/api-client.js` centraliza las solicitudes al mismo origen del juego. Consulta la [operación y publicación del backend](docs/operacion-backend.md) para comprobar el esquema y verificar una versión desplegada.

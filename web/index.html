@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="branding.css">
 <link rel="preload" href="assets/fonts/pixelify-sans.ttf" as="font" type="font/ttf" crossorigin>
 <script src="account.js" defer></script>
+<script src="event-card.js" defer></script>
 </head><body data-account-page="true">
 <a class="skip-link" href="#account-access">Saltar al acceso</a>
 <main class="account-page">
@@ -52,6 +53,16 @@
     <a class="mode-action mode-action-account" href="/?manage=1" data-account-manage><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" shape-rendering="crispEdges"><path d="M8 2h8v2h3v5h-2v3h-2v2h4v2h3v6H2v-6h3v-2h4v-2H7V9H5V4h3zm0 5v3h2v2h4v-2h2V7h-2V5h-6z" fill="currentColor" fill-rule="evenodd"/></svg><span>Mi cuenta</span></a>
     <button class="mode-action mode-action-signout" type="button" data-account-signout><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" shape-rendering="crispEdges"><path d="M3 2h11v2H5v16h9v2H3zm12 4h3v3h3v6h-3v3h-3v-3h1v-2H8v-2h8V9h-1z" fill="currentColor" fill-rule="evenodd"/></svg><span>Cerrar sesión</span></button>
    </div>
+   <section id="event-card-section" class="event-card-section" hidden aria-labelledby="event-card-title">
+    <h3 id="event-card-title">Tu recuerdo de esta aventura</h3>
+    <p>Gracias por participar en las pruebas de Miaubit con IxDF San Salvador.</p>
+    <div class="event-player-card" id="event-player-card">
+     <img src="assets/miaubit-mark.png" width="88" height="88" alt="Miaubit, el gato robot">
+     <div><strong>Primeros jugadores</strong><span id="event-player-name"></span><span>IxDF San Salvador · 5 de diciembre de 2026</span></div>
+    </div>
+    <button type="button" id="event-card-download" class="button primary">Descargar mi tarjeta</button>
+    <p id="event-card-status" class="event-card-status" role="status">Recuerdo de participación · Edición del evento</p>
+   </section>
    <div class="mode-guest-note" data-account-guest><p>Modo invitado: tu avance se conserva solo en esta pestaña.</p><a class="text-button" href="/?mode=sign-in" data-auth-link="sign-in">Iniciar sesión para guardar mi avance</a></div>
   </section>
   <div id="account-profile" class="account-message" hidden><h2>Hola, <span id="account-display-name"></span></h2><p>Tu progreso se guarda mientras juegas.</p><a id="account-continue" href="/?menu=1" data-menu-link class="button primary">Continuar mi aventura</a><a class="text-button" href="/?menu=1" data-menu-link>Volver al menú principal</a><button type="button" class="button account-signout" data-account-signout><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" shape-rendering="crispEdges"><path d="M3 2h11v2H5v16h9v2H3zm12 4h3v3h3v6h-3v3h-3v-3h1v-2H8v-2h8V9h-1z" fill="currentColor" fill-rule="evenodd"/></svg><span>Cerrar sesión</span></button></div>
