@@ -7,6 +7,7 @@ let current=levels.find(m=>m.id===location.hash.slice(1))??levels[(Math.min(9,Ma
 let saveTimer=null,saving=false,revision=0,savedRevision=0,shownCode=null;
 let progressOwner=null;
 const resumeChapter=!/^#(?:m\d{2}|map-\d+|logros|mission-title|journey-title|achievements-title)$/.test(location.hash);
+const collectionEntry=location.hash==='#logros';
 
 function node(tag,text,className){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(className)el.className=className;return el;}
 function setPlayback(state){
@@ -114,7 +115,11 @@ async function loadProgress(){
    const remote=await response.json();if(!Array.isArray(remote.completed))throw new Error('Invalid progress');
    data=MiaubitProgressCache.merge(remote,cache);for(const id of data.completed)completed.add(id);
   }
-  if(!touched&&resumeChapter){const last=levels.find(m=>m.id===data.lastMission);if(last)select(last);history.replaceState(null,'','#map-'+(current.chapter+1));}
+  if(!touched&&(resumeChapter||collectionEntry)){
+   const last=levels.find(m=>m.id===data.lastMission);if(last)select(last);
+   if(resumeChapter)history.replaceState(null,'','#map-'+(current.chapter+1));
+   else if(document.body.dataset.view==='achievements')GameHub.show('achievements','#map-'+(current.chapter+1));
+  }
   backupProgress();renderRoute();
   if(!MiaubitAccount.user)saveMessage('Modo invitado: avance solo en esta pestaña. Entra antes de empezar para guardarlo en línea.');
   else if(revision>savedRevision)await flushSave();else saveMessage('Avance sincronizado con tu cuenta.');

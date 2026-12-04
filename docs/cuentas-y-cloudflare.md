@@ -56,9 +56,13 @@ El comando de secreto pide el valor de forma interactiva. Nunca ponerlo en argum
 
 ## Entrada al juego
 
-`/` sirve el login y registro. Una sesión activa continúa directamente a `/aventura.html#map`; `/?manage=1` permite consultar la cuenta o cerrar sesión. El mapa, las misiones y los proyectos esperan la comprobación de acceso antes de mostrarse. Los enlaces directos conservan su destino al solicitar el login; se admiten únicamente destinos del propio juego para impedir redirecciones externas.
+La presentación del login reutiliza el paisaje original de las Pléyades y el retrato de Miaubit. El violeta de la marca conserva los colores del personaje; las acciones del formulario mantienen el ámbar y el verde oscuro del juego. En móvil la marca y el formulario preceden al paisaje, y los controles usan tipografía de lectura. La cuadrícula decorativa del tema general se desactiva en esta página.
 
-**Probar el juego sin cuenta** permite entrar explícitamente como invitado durante esa pestaña. Su avance sigue en `sessionStorage`, separado del guardado de las cuentas. Cerrar sesión elimina esa autorización de invitado y vuelve al login. `/cuenta.html` y `/cuenta` redirigen a la nueva entrada sin perder los parámetros.
+`/` sirve el login y registro. Una sesión activa muestra el menú principal, con Modo Historia, Modo Proyecto y Logros. El retorno predeterminado del login y registro es `/?menu=1`; `/?manage=1` permite consultar la cuenta o cerrar sesión. El mapa, las misiones y los proyectos esperan la comprobación de acceso antes de mostrarse. Los enlaces directos conservan su destino al solicitar el login; se admiten únicamente destinos del propio juego para impedir redirecciones externas.
+
+**Probar el juego sin cuenta** permite entrar explícitamente como invitado durante esa pestaña y elegir entre las mismas tres opciones. El menú no se muestra a un visitante sin sesión únicamente por pedir `?menu=1`. Su avance sigue en `sessionStorage`, separado del guardado de las cuentas. Cerrar sesión elimina esa autorización de invitado y vuelve al login. `/cuenta.html` y `/cuenta` redirigen a la nueva entrada sin perder los parámetros.
+
+El destino de las solicitudes del frontend está centralizado en `shared/api-client.js`. La meta `miaubit-api-base` de las tres páginas de entrada queda vacía para usar el servidor actual. El [contrato con el backend de Diego](backend-contract.md) describe cómo configurar otro origen y los endpoints y verificaciones que debe implementar. Esta configuración no conecta por sí sola un backend que aún no existe.
 
 ## Identidad, persistencia y recuperación
 

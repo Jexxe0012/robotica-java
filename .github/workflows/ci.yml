@@ -38,6 +38,8 @@ jobs:
         run: npm run test:accounts
       - name: Verificar acceso y navegación
         run: npm run test:navigation
+      - name: Verificar cliente de la API
+        run: npm run test:api
       - name: Verificar mapa y progreso de aventura
         run: npm run test:adventure
       - name: Verificar logros y continuación de la aventura

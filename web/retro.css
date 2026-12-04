@@ -39,16 +39,7 @@ h1 { font-size: clamp(1.8rem, 3vw, 2.5rem); line-height: 1.15; }
 }
 .brand { font-size: 1.25rem; line-height: 1.1; }
 .brand small { font-size: .75rem; line-height: 1.4; letter-spacing: .06em; }
-.brand-mark {
-  width: 46px;
-  height: 46px;
-  color: var(--mint);
-  border-color: var(--control-edge);
-  background: #10251e;
-  box-shadow: inset 2px 2px 0 #345b47, inset -2px -2px 0 #080d10, 3px 3px 0 var(--shadow);
-  font-family: var(--pixel);
-  font-size: 1.5rem;
-}
+
 .progress-hud { padding: 6px 10px; border: 1px solid #604d30; background: #1b1b15; }
 .button, .chapter-button, .map-node, .parsons-buttons button {
   box-shadow: inset 2px 2px 0 #71917a33, inset -2px -2px 0 #05090b66, 0 4px 0 var(--shadow);
@@ -172,7 +163,7 @@ progress::-moz-progress-bar {
 }
 @media(max-width:550px) {
   .brand { font-size: 1.125rem; }
-  .brand-mark { width: 38px; height: 38px; }
+
   .journey-heading h1, .mission-top h1 { font-size: 1.8rem; }
   .map-caption h2 { font-size: 1.6rem; }
   .map-node { font-size: 1.25rem; }

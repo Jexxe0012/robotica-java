@@ -1,10 +1,22 @@
 import {esES} from '@clerk/localizations';
-import {ADVENTURE,accountReturn,loginURL,entryDestination} from '../shared/entry-routes.js';
+import {MENU,accountReturn,loginURL,entryDestination,accountView} from '../shared/entry-routes.js';
+import {createApiClient} from '../shared/api-client.js';
 
 (() => {
  const $=id=>document.getElementById(id),page=document.body.dataset.accountPage==='true';
- let user=null,provider='clerk',configured=false,error=false,clerk=null,initialId,canPlay=false;
- const appearance={variables:{colorPrimary:'#d59b48',colorBackground:'#13221f',colorInputBackground:'#0a1613',colorInputText:'#e3eee7',colorText:'#e3eee7',colorTextSecondary:'#b4c9bd',colorDanger:'#ffb4ad',borderRadius:'0.5rem',fontFamily:'system-ui, sans-serif',fontSize:'1rem'}};
+ let user=null,provider='clerk',configured=false,error=false,clerk=null,initialId,canPlay=false,api;
+ const localization={...esES,formFieldInputPlaceholder__signUpPassword:'Crea una contraseña'};
+ const appearance={
+  variables:{colorPrimary:'#d59b48',colorBackground:'#0b1416',colorInputBackground:'#14231f',colorInputText:'#e3eee7',colorText:'#e3eee7',colorTextSecondary:'#b4c9bd',colorDanger:'#ffb4ad',borderRadius:'0.25rem',fontFamily:'system-ui, sans-serif',fontSize:'1rem'},
+  elements:{
+   rootBox:{width:'100%'},cardBox:{width:'100%',maxWidth:'none',boxShadow:'none',borderRadius:'0'},
+   card:{background:'transparent',boxShadow:'none',padding:'20px 0 24px'},
+   footer:{background:'transparent',backgroundImage:'none'},
+   socialButtonsBlockButton:{minHeight:'46px',border:'1px solid #446557',backgroundColor:'#14231f',color:'#e3eee7'},
+   formFieldInput:{minHeight:'48px',border:'1px solid #446557',backgroundColor:'#14231f',color:'#e3eee7'},
+   formButtonPrimary:{minHeight:'48px',fontWeight:'700',boxShadow:'none'},
+  },
+ };
  const owner=()=>user?.id??'guest';
  const storage=()=>{try{return user?localStorage:sessionStorage;}catch{return null;}};
  function render(){
@@ -12,12 +24,21 @@ import {ADVENTURE,accountReturn,loginURL,entryDestination} from '../shared/entry
   for(const el of document.querySelectorAll('[data-account-guest]'))el.hidden=!!user;
   for(const el of document.querySelectorAll('[data-account-signed]'))el.hidden=!user;
   for(const el of document.querySelectorAll('[data-account-status]'))el.textContent=user?'Cuenta conectada. Preparando tu avance…':configured?'Entra o crea una cuenta para guardar tu avance en línea.':'Puedes probar el juego. El guardado con cuenta aún no está disponible.';
+  for(const el of document.querySelectorAll('[data-menu-link]')){
+   const next=new URL(el.href,location.origin);if(!user&&guestAccess())next.searchParams.set('guest','1');else next.searchParams.delete('guest');el.href=next.pathname+next.search+next.hash;
+  }
+  for(const el of document.querySelectorAll('[data-account-signout]'))el.hidden=provider!=='clerk';
   if(!page)return;
+  const params=new URLSearchParams(location.search),view=accountView({signedIn:!!user,manage:params.has('manage'),guestAllowed:guestAccess(),menuRequested:params.get('menu')==='1'}),showMenu=view==='menu';
+  document.body.dataset.entryView=view;
   $('account-loading').hidden=true;
-  $('account-unavailable').hidden=configured&&!error;
+  $('account-unavailable').hidden=(configured&&!error)||showMenu||!!user;
   $('account-unavailable-text').textContent=error?'No pudimos conectar con las cuentas. Revisa tu conexión y vuelve a intentarlo.':'Las cuentas todavía no están disponibles en esta versión. Puedes probar el juego como invitado.';
-  $('account-welcome').hidden=!user;
-  $('account-choice').hidden=!configured||!!user||error;
+  $('account-welcome').hidden=!showMenu;
+  $('account-profile').hidden=!user||showMenu;
+  $('account-choice').hidden=!configured||!!user||error||showMenu;
+  $('account-guest').hidden=!!user||showMenu;
+  $('mode-menu-player').textContent=user?'Hola, '+user.name+'. Elige cómo continuar.':'Elige cómo quieres jugar con Miaubit.';
   if(user)$('account-display-name').textContent=user.name;
  }
  function report(message){for(const el of document.querySelectorAll('[data-account-status]'))el.textContent=message;}
@@ -34,15 +55,16 @@ import {ADVENTURE,accountReturn,loginURL,entryDestination} from '../shared/entry
  }
  function guestAccess(){
   try{
-   if(!page&&new URLSearchParams(location.search).get('guest')==='1')sessionStorage.setItem('miaubit-guest-entry','1');
+   if(new URLSearchParams(location.search).get('guest')==='1')sessionStorage.setItem('miaubit-guest-entry','1');
    return sessionStorage.getItem('miaubit-guest-entry')==='1';
-  }catch{return !page&&new URLSearchParams(location.search).get('guest')==='1';}
+  }catch{return new URLSearchParams(location.search).get('guest')==='1';}
  }
  function finishEntry(){
   const destination=entryDestination({accountPage:page,signedIn:!!user,manage:new URLSearchParams(location.search).has('manage'),guestAllowed:guestAccess(),returnTo:returnPath(),current:location.pathname+location.search+location.hash});
   if(destination){location.replace(destination);return;}
   if(!page){canPlay=true;document.body.removeAttribute('data-auth-pending');return;}
   $('account-continue').href=returnPath();
+  if(document.body.dataset.entryView==='menu'){$('mode-menu-title').focus({preventScroll:true});return;}
   widget(new URLSearchParams(location.search).get('mode')==='sign-up'?'sign-up':'sign-in');
  }
  function widget(mode){
@@ -55,11 +77,12 @@ import {ADVENTURE,accountReturn,loginURL,entryDestination} from '../shared/entry
  }
  async function initialize(){
   try{
-   const response=await fetch('/api/auth/config',{cache:'no-store',signal:AbortSignal.timeout(7000)});if(!response.ok)throw new Error('Auth config');
+   api=createApiClient({origin:location.origin,baseURL:document.querySelector('meta[name="miaubit-api-base"]')?.content??'',getToken:()=>clerk?.session?.getToken()});
+   const response=await api.request('/api/auth/config',{signal:AbortSignal.timeout(7000)});if(!response.ok)throw new Error('Auth config');
    const config=await response.json();provider=config.provider;configured=config.configured===true;
    if(provider==='sites'){
     user=config.user??null;render();
-    for(const el of document.querySelectorAll('[data-auth-link]')){el.href='/signin-with-chatgpt?return_to='+encodeURIComponent(ADVENTURE);el.textContent='Entrar con ChatGPT';el.target='_top';}
+    for(const el of document.querySelectorAll('[data-auth-link]')){el.href='/signin-with-chatgpt?return_to='+encodeURIComponent(MENU);el.textContent='Entrar con ChatGPT';el.target='_top';}
     finishEntry();
     return;
    }
@@ -71,7 +94,7 @@ import {ADVENTURE,accountReturn,loginURL,entryDestination} from '../shared/entry
     loadScript(`https://${domain}/npm/@clerk/ui@1/dist/ui.browser.js`),
     loadScript(`https://${domain}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`,{'data-clerk-publishable-key':config.publishableKey}),
    ]);
-   clerk=window.Clerk;await clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor},localization:esES,appearance});
+   clerk=window.Clerk;await clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor},localization,appearance});
    const current=clerk.session?.status==='active'?clerk.user:null;
    user=current?{id:current.id,name:current.firstName??current.username??current.primaryEmailAddress?.emailAddress??'Tu cuenta'}:null;
    initialId=user?.id??null;
@@ -82,13 +105,8 @@ import {ADVENTURE,accountReturn,loginURL,entryDestination} from '../shared/entry
  }
  async function request(path,init={}){
   await ready;
-  const headers=new Headers(init.headers);
-  if(provider==='clerk'){
-   const token=await clerk?.session?.getToken();
-   if(!token)throw Object.assign(new Error('Inicia sesión para guardar tu avance.'),{status:401});
-   headers.set('authorization','Bearer '+token);
-  }
-  return fetch(path,{...init,headers,credentials:'same-origin',cache:'no-store'});
+  if(!api)throw Object.assign(new Error('No pudimos conectar con el servicio del juego.'),{status:503});
+  return api.request(path,init,{authenticated:provider==='clerk'});
  }
  for(const el of document.querySelectorAll('[data-auth-link]')){
   el.href=accountURL(el.dataset.authLink);

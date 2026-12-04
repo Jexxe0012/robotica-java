@@ -1,29 +1,62 @@
 <!doctype html>
 <html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="miaubit-api-base" content="">
 <title>Tu cuenta · Las aventuras de Miaubit</title>
+<link rel="icon" type="image/png" href="assets/miaubit-mark.png"><link rel="apple-touch-icon" href="assets/miaubit-mark.png">
 <meta name="description" content="Entra o crea una cuenta para guardar tu aventura de Java y continuar desde otro dispositivo.">
 <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="retro.css"><link rel="stylesheet" href="account.css">
+<link rel="stylesheet" href="branding.css">
+<link rel="preload" href="assets/fonts/pixelify-sans.ttf" as="font" type="font/ttf" crossorigin>
 <script src="account.js" defer></script>
 </head><body data-account-page="true">
 <a class="skip-link" href="#account-access">Saltar al acceso</a>
 <main class="account-page">
+ <header class="account-header"><a class="account-brand miaubit-brand" href="/?menu=1" data-menu-link aria-label="Las aventuras de Miaubit"><img class="miaubit-symbol" src="assets/miaubit-mark.png" width="76" height="76" alt=""><span class="miaubit-wordmark"><span class="miaubit-label">LAS AVENTURAS DE</span><strong class="miaubit-name">MIAUBIT</strong></span></a></header>
  <section class="account-story" aria-labelledby="account-title">
-  <a class="account-brand" href="/">Las aventuras de <strong>MIAUBIT</strong></a>
-  <img src="assets/atlas-crt.png" width="360" height="360" alt="Miaubit, el gato robot de tu aventura" class="account-character">
-  <h1 id="account-title">Tu próxima misión te espera.</h1>
-  <p>Guarda las misiones que completas, reúne tus logros y retoma el camino desde tu teléfono o tu computadora.</p>
-  <a href="aventura.html?guest=1#map" class="text-button" data-account-guest data-guest-entry>Probar el juego sin cuenta</a>
-  <p class="account-guest-note" data-account-guest>Como invitado, el avance se conserva solo en esta pestaña. Entra antes de empezar para guardarlo en tu cuenta.</p>
+  <img class="account-landscape" src="assets/maps/09-pleyades.webp" width="1024" height="683" alt="" fetchpriority="high">
+  <div class="account-story-content">
+   <img src="assets/atlas-crt.png" width="360" height="360" alt="Miaubit, el gato robot de tu aventura" class="account-character">
+   <div><h1 id="account-title">Tu próxima misión te espera.</h1><p>Guarda las misiones que completas, reúne tus logros y retoma el camino desde tu teléfono o tu computadora.</p></div>
+  </div>
  </section>
  <section id="account-access" class="account-access" aria-label="Acceso a tu cuenta" tabindex="-1">
-  <p id="account-loading" role="status">Preparando el acceso…</p>
+  <div class="account-form">
+  <div id="account-loading" class="account-loading" role="status"><p>Preparando el acceso…</p><div class="account-skeleton" aria-hidden="true"><span></span><span></span><span></span></div></div>
   <div id="account-choice" hidden>
    <div class="account-tabs" aria-label="Elige cómo entrar"><button type="button" data-auth-mode="sign-in" aria-pressed="true">Iniciar sesión</button><button type="button" data-auth-mode="sign-up" aria-pressed="false">Crear cuenta</button></div>
    <div id="account-widget"></div>
   </div>
   <div id="account-unavailable" class="account-message" hidden><h2>El juego te está esperando</h2><p id="account-unavailable-text"></p><button class="button secondary" type="button" onclick="location.reload()">Volver a intentar</button></div>
-  <div id="account-welcome" class="account-message" hidden><h2>Hola, <span id="account-display-name"></span></h2><p>Ya tienes una sesión abierta. Tu progreso se guarda mientras juegas.</p><a id="account-continue" href="aventura.html#map" class="button primary">Continuar mi aventura</a><button type="button" class="text-button" data-account-signout>Cerrar sesión</button></div>
+  <section id="account-welcome" class="account-menu" aria-labelledby="mode-menu-title" hidden>
+   <h2 id="mode-menu-title" tabindex="-1">Menú principal</h2>
+   <p id="mode-menu-player" class="mode-menu-intro">Elige cómo quieres jugar con Miaubit.</p>
+   <nav class="mode-options" aria-label="Elegir un modo de Miaubit">
+    <a class="mode-option mode-option-story" data-menu-link href="aventura.html#map" aria-labelledby="mode-story-title">
+     <img class="mode-art" src="assets/maps/01-alba.webp" width="72" height="72" alt="" loading="lazy">
+     <div><h3 id="mode-story-title">Modo Historia</h3><p>Explora nueve mundos y aprende Java, misión a misión.</p></div>
+     <svg class="mode-arrow" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    </a>
+    <a class="mode-option" data-menu-link href="proyectos.html" aria-labelledby="mode-project-title">
+     <img class="mode-art" src="assets/maps/06-canales.webp" width="72" height="72" alt="" loading="lazy">
+     <div><h3 id="mode-project-title">Modo Proyecto</h3><p>Pon en práctica la POO creando tus propios programas.</p></div>
+     <svg class="mode-arrow" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    </a>
+    <a class="mode-option" data-menu-link href="aventura.html#logros" aria-labelledby="mode-achievements-title">
+     <span class="mode-medal" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" shape-rendering="crispEdges"><path d="M10 1h4v3h8v10h-3v5h-4v4H9v-4H5v-5H2V4h8zM10 7v9h4V7z" fill="currentColor" fill-rule="evenodd"/></svg></span>
+     <div><h3 id="mode-achievements-title">Logros</h3><p>Descubre los recuerdos que vas reuniendo en tu aventura.</p></div>
+     <svg class="mode-arrow" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    </a>
+   </nav>
+   <div class="mode-menu-footer" data-account-signed hidden><a class="text-button" href="/?manage=1" data-account-manage>Mi cuenta</a><button type="button" class="text-button" data-account-signout>Cerrar sesión</button></div>
+   <div class="mode-guest-note" data-account-guest><p>Modo invitado: tu avance se conserva solo en esta pestaña.</p><a class="text-button" href="/?mode=sign-in" data-auth-link="sign-in">Iniciar sesión para guardar mi avance</a></div>
+  </section>
+  <div id="account-profile" class="account-message" hidden><h2>Hola, <span id="account-display-name"></span></h2><p>Tu progreso se guarda mientras juegas.</p><a id="account-continue" href="/?menu=1" data-menu-link class="button primary">Continuar mi aventura</a><a class="text-button" href="/?menu=1" data-menu-link>Volver al menú principal</a><button type="button" class="text-button" data-account-signout>Cerrar sesión</button></div>
+  <div id="account-guest" class="account-guest" data-account-guest>
+   <a href="/?menu=1&amp;guest=1" class="account-guest-link" data-guest-entry>Probar el juego sin cuenta <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"/></svg></a>
+   <p class="account-guest-note">Como invitado, el avance se conserva solo en esta pestaña. Entra antes de empezar para guardarlo en tu cuenta.</p>
+  </div>
+  </div>
  </section>
 </main>
 </body></html>
