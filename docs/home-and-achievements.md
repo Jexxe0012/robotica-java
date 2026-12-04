@@ -1,19 +1,22 @@
 # Acceso y logros de Miaubit
 
-La ruta inicial muestra el acceso de **Las aventuras de Miaubit**, con opciones para iniciar sesión, crear una cuenta o probar como invitado. Al entrar se abre directamente el mapa de capítulos; la antigua pantalla de título se retiró junto con sus estilos y controles.
+La ruta inicial muestra el acceso de **Las aventuras de Miaubit**, con opciones para iniciar sesión, crear una cuenta o probar como invitado. Después aparece un menú con **Modo Historia**, **Modo Proyecto** y **Logros**. Es un estado posterior al acceso; la antigua pantalla de título anterior al login sigue retirada.
 
 ## Navegación
 
 | Ruta | Pantalla |
 | --- | --- |
-| `/` | Inicio de sesión o registro; una sesión activa continúa al mapa |
+| `/` | Inicio de sesión o registro; una sesión activa muestra el menú de modos |
+| `/?menu=1` | Menú principal para una cuenta conectada o una entrada explícita como invitado |
 | `/?manage=1` | Cuenta actual, continuar y cerrar sesión |
 | `/aventura.html#map-1` a `#map-9` | Selección de misiones de cada región |
 | `/aventura.html#m01` a `#m90` | Misión y ejecución del programa |
 | `/aventura.html#logros` | Colección de logros |
 | `/proyectos.html` | Modo Proyecto |
 
-`web/journey.js` mantiene las tres vistas del juego y pausa la reproducción antes de navegar. La marca y Mapa de capítulos vuelven al camino. Logros y Modo Proyecto están en la cabecera. Al abrir los logros desde una misión y volver, se mantiene el programa, la predicción, el paso de ejecución y la explicación del resultado. La reproducción continúa únicamente cuando el jugador la solicita.
+`web/account.js` presenta el menú después del acceso. El mismo menú sirve a los invitados, con una nota sobre el guardado en la pestaña. Pedir `?menu=1` sin sesión ni entrada de invitado sigue mostrando el login. Modo Proyecto conserva su requisito de completar las 90 misiones; el menú no concede desbloqueos.
+
+`web/journey.js` mantiene las tres vistas del juego y pausa la reproducción antes de navegar. La marca vuelve al menú principal y Mapa de capítulos vuelve al camino. Logros y Modo Proyecto también están en la cabecera. Al abrir los logros desde una misión y volver, se mantiene el programa, la predicción, el paso de ejecución y la explicación del resultado. Entrar a Logros desde el menú recupera la última misión para conservar la continuación de la historia. La reproducción continúa únicamente cuando el jugador la solicita.
 
 Al abrir el mapa sin indicar un capítulo, se recupera la región de la última misión guardada. Los enlaces a una región o misión concreta tienen prioridad. Los enlaces antiguos de la raíz, como `/#m13`, conservan su destino al pasar por el login. Una visita directa al juego sin sesión ni entrada como invitado vuelve al acceso. El estado del juego permanece oculto mientras se revisa la sesión y el progreso no se carga ni escribe durante una redirección.
 
