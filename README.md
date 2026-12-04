@@ -6,10 +6,11 @@ La identidad del sitio usa el símbolo de Miaubit y el nombre **Las aventuras de
 
 La integración de **cuentas propias con Clerk** y el despliegue independiente en **Cloudflare Workers + D1** incorpora registro, acceso con correo o nombre de usuario, Google y Apple, respaldos separados por cuenta y sincronización de misiones y proyectos. El [sitio de pruebas para el evento](https://miaubit.robotica-java.workers.dev) usa la instancia de desarrollo de Clerk. Consulta [configuración, arquitectura y verificación del login](docs/cuentas-y-cloudflare.md).
 
-Diego desarrollará el backend y la base de datos; el frontend mantiene el diseño, Clerk y el consumo de la API. El [contrato de integración](docs/backend-contract.md) detalla endpoints, formatos, identidad, revisiones y pruebas. `shared/api-client.js` centraliza las solicitudes y admite configurar el origen del futuro servicio sin cambiar las pantallas; el destino predeterminado conserva el backend actual.
+El equipo mantiene el proyecto completo: interfaz, API, base de datos y despliegue. El backend utiliza Workers y D1; Clerk administra la identidad y las contraseñas. El [contrato de integración](docs/backend-contract.md) detalla endpoints, formatos, identidad, revisiones y pruebas. `shared/api-client.js` centraliza las solicitudes al mismo origen del juego. Consulta la [operación y publicación del backend](docs/operacion-backend.md) para comprobar el esquema y verificar una versión desplegada.
 
 - **Repositorio:** [Jexxe0012/robotica-java](https://github.com/Jexxe0012/robotica-java).
-- **Despliegue privado:** [Abrir Miaubit](https://huerto-java-josue.sandobaljosue16.chatgpt.site).
+- **Juego con cuentas propias:** [Abrir Miaubit](https://miaubit.robotica-java.workers.dev).
+- **Instalación anterior privada:** [OpenAI Sites](https://huerto-java-josue.sandobaljosue16.chatgpt.site).
 - **Comprobaciones automáticas:** [GitHub Actions](https://github.com/Jexxe0012/robotica-java/actions).
 
 El proyecto enseña Java, mientras que la aplicación web y el intérprete están implementados en JavaScript. Phaser 4 renderiza el tablero 2D; el intérprete Java sigue determinando los movimientos y el resultado de cada misión. Los ejercicios descargables se ejecutan con un JDK real. No requiere Minecraft ni un servidor de Minecraft.
@@ -61,8 +62,8 @@ El cambio de capítulo prepara y decodifica el paisaje antes de mostrarlo, antic
 | Acceso y logros | `web/account.js`, `shared/entry-routes.js`, `web/achievements.js` y `web/game-hub.js` | Login inicial, retorno seguro al juego, colección y desbloqueos derivados de las finalizaciones reales |
 | Guía didáctica | Generador de explicaciones en `web/lessons.js`, renderizado en `web/app.js` | Explicar cada concepto con palabras simples, relacionarlo con la misión y definir los símbolos que aparecen en su código |
 | Exportación | Generador de código Java en `web/export.js` | Construir `Mision.java`, con las clases del alumno y la API del robot |
-| Servidor de producción | Worker con API Fetch | Servir los recursos web y atender `/api/progress` |
-| Persistencia | Cloudflare D1, compatible con SQLite | Guardar finalizaciones y última misión por usuario |
+| Backend | Cloudflare Worker con API Fetch y SDK de Clerk | Servir los recursos web, verificar sesiones y atender progreso, proyectos y salud del servicio |
+| Persistencia | Cloudflare D1, compatible con SQLite | Guardar finalizaciones, última misión y código de proyectos por ID de Clerk |
 | Esquema | Drizzle ORM y Drizzle Kit | Definir tablas y generar migraciones; las consultas de la API usan D1 directamente |
 | Desarrollo y pruebas | Node.js 24 y SQLite integrado; JDK 21 para integración | Vista previa, pruebas, compilación de las exportaciones y build |
 | Publicación | Cloudflare Workers; OpenAI Sites para la instalación anterior | Servir el juego y la API, con cuentas Clerk y persistencia D1 en Cloudflare |

@@ -15,6 +15,7 @@
     "build:cloudflare": "node scripts/build.mjs --cloudflare",
     "preview:cloudflare": "node scripts/cloudflare.mjs dev",
     "deploy:cloudflare": "node scripts/cloudflare.mjs deploy",
+    "check:deploy": "node scripts/check-deploy.mjs",
     "cloudflare": "node scripts/cloudflare.mjs",
     "test:accounts": "node tests/accounts.mjs",
     "test:navigation": "node tests/navigation.mjs",

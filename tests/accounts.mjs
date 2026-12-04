@@ -20,6 +20,20 @@ env.DB={prepare(sql){let values=[];return{bind(...args){values=args;return this;
 const worker=cloudflareWorker();
 function request(path,auth,data,extra={}){return new Request(origin+path,{method:data?'POST':'GET',headers:{...(auth?{authorization:'Bearer '+auth}:{}),...(data?{'content-type':'application/json'}:{}),...extra},...(data?{body:JSON.stringify(data)}:{})});}
 const fetch=req=>worker.fetch(req,env);
+const health=await fetch(request('/api/health'));
+assert.equal(health.status,200);assert.deepEqual(await health.json(),{status:'ok'});
+assert.equal(health.headers.get('cache-control'),'no-store');
+assert.equal((await fetch(new Request(origin+'/api/health',{method:'HEAD'}))).status,200);
+assert.equal(await (await fetch(new Request(origin+'/api/health',{method:'HEAD'}))).text(),'');
+const healthPost=await fetch(request('/api/health',null,{anything:true}));
+assert.equal(healthPost.status,405);assert.equal(healthPost.headers.get('allow'),'GET, HEAD');
+for(const unavailable of [{...env,DB:undefined},{...env,CLERK_SECRET_KEY:undefined},{...env,DB:{prepare(){throw new Error('Private database detail');}}}]){
+  const response=await worker.fetch(request('/api/health'),unavailable);
+  assert.equal(response.status,503);assert.deepEqual(await response.json(),{status:'unavailable'});
+}
+db.exec('ALTER TABLE project_progress RENAME COLUMN version TO old_version');
+assert.equal((await fetch(request('/api/health'))).status,503,'A schema missing a required column is not ready');
+db.exec('ALTER TABLE project_progress RENAME COLUMN old_version TO version');
 const configuration=await (await fetch(request('/api/auth/config'))).json();
 assert.equal(configuration.configured,true);assert.deepEqual(Object.keys(configuration).sort(),['configured','provider','publishableKey']);
 assert.equal((await worker.fetch(request('/api/progress'),{})).status,503);
@@ -52,4 +66,4 @@ const merged=cache.merge({completed:['m03'],lastMission:'m04'},cache.read(storag
 assert.equal(merged.completed.length,2);assert.equal(merged.lastMission,'m02');assert.equal(merged.pending,true);
 assert.equal(cache.write(null,'guest',merged),false,'Unavailable browser storage is handled');
 db.close();
-console.log('PASS: real Clerk JWT verification, expiration/origin/impersonation rejection, isolated cloud progress, project conflict protection and per-account offline backups.');
+console.log('PASS: deployment readiness, real Clerk JWT verification, expiration/origin/impersonation rejection, isolated cloud progress, project conflict protection and per-account offline backups.');

@@ -62,7 +62,7 @@ La presentación del login reutiliza el paisaje original de las Pléyades y el r
 
 **Probar el juego sin cuenta** permite entrar explícitamente como invitado durante esa pestaña y elegir entre las mismas tres opciones. El menú no se muestra a un visitante sin sesión únicamente por pedir `?menu=1`. Su avance sigue en `sessionStorage`, separado del guardado de las cuentas. Cerrar sesión elimina esa autorización de invitado y vuelve al login. `/cuenta.html` y `/cuenta` redirigen a la nueva entrada sin perder los parámetros.
 
-El destino de las solicitudes del frontend está centralizado en `shared/api-client.js`. La meta `miaubit-api-base` de las tres páginas de entrada queda vacía para usar el servidor actual. El [contrato con el backend de Diego](backend-contract.md) describe cómo configurar otro origen y los endpoints y verificaciones que debe implementar. Esta configuración no conecta por sí sola un backend que aún no existe.
+El destino de las solicitudes del frontend está centralizado en `shared/api-client.js`. La meta `miaubit-api-base` de las tres páginas de entrada queda vacía para usar el Worker actual, mantenido por el equipo junto con D1 y el despliegue. El [contrato de la API](backend-contract.md) describe los endpoints y las reglas de guardado; la [guía de operación](operacion-backend.md) explica cómo comprobar y publicar el servicio.
 
 ## Identidad, persistencia y recuperación
 
