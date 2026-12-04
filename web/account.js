@@ -1,10 +1,22 @@
 import {esES} from '@clerk/localizations';
 import {ADVENTURE,accountReturn,loginURL,entryDestination} from '../shared/entry-routes.js';
+import {createApiClient} from '../shared/api-client.js';
 
 (() => {
  const $=id=>document.getElementById(id),page=document.body.dataset.accountPage==='true';
- let user=null,provider='clerk',configured=false,error=false,clerk=null,initialId,canPlay=false;
- const appearance={variables:{colorPrimary:'#d59b48',colorBackground:'#13221f',colorInputBackground:'#0a1613',colorInputText:'#e3eee7',colorText:'#e3eee7',colorTextSecondary:'#b4c9bd',colorDanger:'#ffb4ad',borderRadius:'0.5rem',fontFamily:'system-ui, sans-serif',fontSize:'1rem'}};
+ let user=null,provider='clerk',configured=false,error=false,clerk=null,initialId,canPlay=false,api;
+ const localization={...esES,formFieldInputPlaceholder__signUpPassword:'Crea una contraseña'};
+ const appearance={
+  variables:{colorPrimary:'#d59b48',colorBackground:'#0b1416',colorInputBackground:'#14231f',colorInputText:'#e3eee7',colorText:'#e3eee7',colorTextSecondary:'#b4c9bd',colorDanger:'#ffb4ad',borderRadius:'0.25rem',fontFamily:'system-ui, sans-serif',fontSize:'1rem'},
+  elements:{
+   rootBox:{width:'100%'},cardBox:{width:'100%',maxWidth:'none',boxShadow:'none',borderRadius:'0'},
+   card:{background:'transparent',boxShadow:'none',padding:'20px 0 24px'},
+   footer:{background:'transparent',backgroundImage:'none'},
+   socialButtonsBlockButton:{minHeight:'46px',border:'1px solid #446557',backgroundColor:'#14231f',color:'#e3eee7'},
+   formFieldInput:{minHeight:'48px',border:'1px solid #446557',backgroundColor:'#14231f',color:'#e3eee7'},
+   formButtonPrimary:{minHeight:'48px',fontWeight:'700',boxShadow:'none'},
+  },
+ };
  const owner=()=>user?.id??'guest';
  const storage=()=>{try{return user?localStorage:sessionStorage;}catch{return null;}};
  function render(){
@@ -55,7 +67,8 @@ import {ADVENTURE,accountReturn,loginURL,entryDestination} from '../shared/entry
  }
  async function initialize(){
   try{
-   const response=await fetch('/api/auth/config',{cache:'no-store',signal:AbortSignal.timeout(7000)});if(!response.ok)throw new Error('Auth config');
+   api=createApiClient({origin:location.origin,baseURL:document.querySelector('meta[name="miaubit-api-base"]')?.content??'',getToken:()=>clerk?.session?.getToken()});
+   const response=await api.request('/api/auth/config',{signal:AbortSignal.timeout(7000)});if(!response.ok)throw new Error('Auth config');
    const config=await response.json();provider=config.provider;configured=config.configured===true;
    if(provider==='sites'){
     user=config.user??null;render();
@@ -71,7 +84,7 @@ import {ADVENTURE,accountReturn,loginURL,entryDestination} from '../shared/entry
     loadScript(`https://${domain}/npm/@clerk/ui@1/dist/ui.browser.js`),
     loadScript(`https://${domain}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`,{'data-clerk-publishable-key':config.publishableKey}),
    ]);
-   clerk=window.Clerk;await clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor},localization:esES,appearance});
+   clerk=window.Clerk;await clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor},localization,appearance});
    const current=clerk.session?.status==='active'?clerk.user:null;
    user=current?{id:current.id,name:current.firstName??current.username??current.primaryEmailAddress?.emailAddress??'Tu cuenta'}:null;
    initialId=user?.id??null;
@@ -82,13 +95,8 @@ import {ADVENTURE,accountReturn,loginURL,entryDestination} from '../shared/entry
  }
  async function request(path,init={}){
   await ready;
-  const headers=new Headers(init.headers);
-  if(provider==='clerk'){
-   const token=await clerk?.session?.getToken();
-   if(!token)throw Object.assign(new Error('Inicia sesión para guardar tu avance.'),{status:401});
-   headers.set('authorization','Bearer '+token);
-  }
-  return fetch(path,{...init,headers,credentials:'same-origin',cache:'no-store'});
+  if(!api)throw Object.assign(new Error('No pudimos conectar con el servicio del juego.'),{status:503});
+  return api.request(path,init,{authenticated:provider==='clerk'});
  }
  for(const el of document.querySelectorAll('[data-auth-link]')){
   el.href=accountURL(el.dataset.authLink);
