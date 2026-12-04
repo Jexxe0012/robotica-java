@@ -37,21 +37,24 @@
      <div><h3 id="mode-story-title">Modo Historia</h3><p>Explora nueve mundos y aprende Java, misión a misión.</p></div>
      <svg class="mode-arrow" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
     </a>
-    <a class="mode-option" data-menu-link href="proyectos.html" aria-labelledby="mode-project-title">
+    <a class="mode-option mode-option-project" data-menu-link href="proyectos.html" aria-labelledby="mode-project-title">
      <img class="mode-art" src="assets/maps/06-canales.webp" width="72" height="72" alt="" loading="lazy">
      <div><h3 id="mode-project-title">Modo Proyecto</h3><p>Pon en práctica la POO creando tus propios programas.</p></div>
      <svg class="mode-arrow" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
     </a>
-    <a class="mode-option" data-menu-link href="aventura.html#logros" aria-labelledby="mode-achievements-title">
-     <span class="mode-medal" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" shape-rendering="crispEdges"><path d="M10 1h4v3h8v10h-3v5h-4v4H9v-4H5v-5H2V4h8zM10 7v9h4V7z" fill="currentColor" fill-rule="evenodd"/></svg></span>
+    <a class="mode-option mode-option-achievements" data-menu-link href="aventura.html#logros" aria-labelledby="mode-achievements-title">
+     <span class="mode-trophy" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" shape-rendering="crispEdges"><path d="M6 2h12v2h4v6h-2v4h-4v2h-2v2h4v2h3v2H3v-2h3v-2h4v-2H8v-2H4v-4H2V4h4zM8 5h8v4h-2v3h-4V9H8z" fill="currentColor" fill-rule="evenodd"/></svg></span>
      <div><h3 id="mode-achievements-title">Logros</h3><p>Descubre los recuerdos que vas reuniendo en tu aventura.</p></div>
      <svg class="mode-arrow" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
     </a>
    </nav>
-   <div class="mode-menu-footer" data-account-signed hidden><a class="text-button" href="/?manage=1" data-account-manage>Mi cuenta</a><button type="button" class="text-button" data-account-signout>Cerrar sesión</button></div>
+   <div class="mode-menu-footer" data-account-signed hidden>
+    <a class="mode-action mode-action-account" href="/?manage=1" data-account-manage><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" shape-rendering="crispEdges"><path d="M8 2h8v2h3v5h-2v3h-2v2h4v2h3v6H2v-6h3v-2h4v-2H7V9H5V4h3zm0 5v3h2v2h4v-2h2V7h-2V5h-6z" fill="currentColor" fill-rule="evenodd"/></svg><span>Mi cuenta</span></a>
+    <button class="mode-action mode-action-signout" type="button" data-account-signout><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" shape-rendering="crispEdges"><path d="M3 2h11v2H5v16h9v2H3zm12 4h3v3h3v6h-3v3h-3v-3h1v-2H8v-2h8V9h-1z" fill="currentColor" fill-rule="evenodd"/></svg><span>Cerrar sesión</span></button>
+   </div>
    <div class="mode-guest-note" data-account-guest><p>Modo invitado: tu avance se conserva solo en esta pestaña.</p><a class="text-button" href="/?mode=sign-in" data-auth-link="sign-in">Iniciar sesión para guardar mi avance</a></div>
   </section>
-  <div id="account-profile" class="account-message" hidden><h2>Hola, <span id="account-display-name"></span></h2><p>Tu progreso se guarda mientras juegas.</p><a id="account-continue" href="/?menu=1" data-menu-link class="button primary">Continuar mi aventura</a><a class="text-button" href="/?menu=1" data-menu-link>Volver al menú principal</a><button type="button" class="text-button" data-account-signout>Cerrar sesión</button></div>
+  <div id="account-profile" class="account-message" hidden><h2>Hola, <span id="account-display-name"></span></h2><p>Tu progreso se guarda mientras juegas.</p><a id="account-continue" href="/?menu=1" data-menu-link class="button primary">Continuar mi aventura</a><a class="text-button" href="/?menu=1" data-menu-link>Volver al menú principal</a><button type="button" class="button account-signout" data-account-signout><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" shape-rendering="crispEdges"><path d="M3 2h11v2H5v16h9v2H3zm12 4h3v3h3v6h-3v3h-3v-3h1v-2H8v-2h8V9h-1z" fill="currentColor" fill-rule="evenodd"/></svg><span>Cerrar sesión</span></button></div>
   <div id="account-guest" class="account-guest" data-account-guest>
    <a href="/?menu=1&amp;guest=1" class="account-guest-link" data-guest-entry>Probar el juego sin cuenta <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"/></svg></a>
    <p class="account-guest-note">Como invitado, el avance se conserva solo en esta pestaña. Entra antes de empezar para guardarlo en tu cuenta.</p>
