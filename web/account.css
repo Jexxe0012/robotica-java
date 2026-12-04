@@ -30,7 +30,18 @@ body[data-account-page]{min-width:0;background:#0b1416;background-image:none}
 .account-compact{display:flex;align-items:center;gap:8px}.account-compact a{font-size:.875rem;min-height:44px;display:inline-flex;align-items:center}
 .project-account-note{padding:16px 0;border-bottom:1px solid #446557;margin-bottom:20px;color:#b4c9bd;font-size:.875rem}.project-account-note .account-links{margin-top:8px}
 #account-widget{min-height:250px}#account-widget .cl-rootBox,#account-widget .cl-cardBox{width:100%;max-width:none}
+@media(min-width:761px){
+ .account-page{height:100svh;min-height:0;grid-template-rows:minmax(0,1fr)}
+ .account-story{min-height:0;min-width:0}
+ .account-access{min-height:0;overflow-y:auto;scrollbar-gutter:stable;display:block;padding-block:32px;scrollbar-color:#446557 #0b1416}
+ .account-form{margin-inline:auto}
+ .account-tabs{position:sticky;top:0;z-index:2;background:#0b1416}
+}
 @media(min-width:761px) and (max-width:1100px){.account-page{grid-template-columns:minmax(0,1fr) minmax(380px,1fr)}.account-landscape{object-position:85% center}.account-story-content{display:block}.account-character{width:112px;margin-bottom:24px}.account-story h1{font-size:2.25rem}.account-access{padding:40px 28px}}
+@media(min-width:761px) and (max-height:640px){
+ .account-header{top:24px;left:32px}.account-story{padding:120px 32px 24px}.account-story-content{display:flex;gap:16px}
+ .account-character{width:80px;margin:0}.account-story h1{font-size:1.875rem;margin-bottom:8px}.account-story p{font-size:.875rem}
+}
 @media(max-width:760px){
  .account-page{grid-template-columns:minmax(0,1fr)}.account-header{position:static;grid-row:1;padding:20px 24px 12px}.account-brand{font-size:.9375rem}.account-brand strong{font-size:1.875rem;margin-top:2px}
  .account-access{grid-row:2;padding:12px 24px 32px;align-items:flex-start}.account-form{max-width:440px}.account-guest{margin-top:16px;padding-top:12px}
