@@ -1,5 +1,5 @@
 import {esES} from '@clerk/localizations';
-import {ADVENTURE,accountReturn,loginURL,entryDestination} from '../shared/entry-routes.js';
+import {MENU,accountReturn,loginURL,entryDestination,accountView} from '../shared/entry-routes.js';
 import {createApiClient} from '../shared/api-client.js';
 
 (() => {
@@ -24,12 +24,21 @@ import {createApiClient} from '../shared/api-client.js';
   for(const el of document.querySelectorAll('[data-account-guest]'))el.hidden=!!user;
   for(const el of document.querySelectorAll('[data-account-signed]'))el.hidden=!user;
   for(const el of document.querySelectorAll('[data-account-status]'))el.textContent=user?'Cuenta conectada. Preparando tu avance…':configured?'Entra o crea una cuenta para guardar tu avance en línea.':'Puedes probar el juego. El guardado con cuenta aún no está disponible.';
+  for(const el of document.querySelectorAll('[data-menu-link]')){
+   const next=new URL(el.href,location.origin);if(!user&&guestAccess())next.searchParams.set('guest','1');else next.searchParams.delete('guest');el.href=next.pathname+next.search+next.hash;
+  }
+  for(const el of document.querySelectorAll('[data-account-signout]'))el.hidden=provider!=='clerk';
   if(!page)return;
+  const params=new URLSearchParams(location.search),view=accountView({signedIn:!!user,manage:params.has('manage'),guestAllowed:guestAccess(),menuRequested:params.get('menu')==='1'}),showMenu=view==='menu';
+  document.body.dataset.entryView=view;
   $('account-loading').hidden=true;
-  $('account-unavailable').hidden=configured&&!error;
+  $('account-unavailable').hidden=(configured&&!error)||showMenu||!!user;
   $('account-unavailable-text').textContent=error?'No pudimos conectar con las cuentas. Revisa tu conexión y vuelve a intentarlo.':'Las cuentas todavía no están disponibles en esta versión. Puedes probar el juego como invitado.';
-  $('account-welcome').hidden=!user;
-  $('account-choice').hidden=!configured||!!user||error;
+  $('account-welcome').hidden=!showMenu;
+  $('account-profile').hidden=!user||showMenu;
+  $('account-choice').hidden=!configured||!!user||error||showMenu;
+  $('account-guest').hidden=!!user||showMenu;
+  $('mode-menu-player').textContent=user?'Hola, '+user.name+'. Elige cómo continuar.':'Elige cómo quieres jugar con Miaubit.';
   if(user)$('account-display-name').textContent=user.name;
  }
  function report(message){for(const el of document.querySelectorAll('[data-account-status]'))el.textContent=message;}
@@ -46,15 +55,16 @@ import {createApiClient} from '../shared/api-client.js';
  }
  function guestAccess(){
   try{
-   if(!page&&new URLSearchParams(location.search).get('guest')==='1')sessionStorage.setItem('miaubit-guest-entry','1');
+   if(new URLSearchParams(location.search).get('guest')==='1')sessionStorage.setItem('miaubit-guest-entry','1');
    return sessionStorage.getItem('miaubit-guest-entry')==='1';
-  }catch{return !page&&new URLSearchParams(location.search).get('guest')==='1';}
+  }catch{return new URLSearchParams(location.search).get('guest')==='1';}
  }
  function finishEntry(){
   const destination=entryDestination({accountPage:page,signedIn:!!user,manage:new URLSearchParams(location.search).has('manage'),guestAllowed:guestAccess(),returnTo:returnPath(),current:location.pathname+location.search+location.hash});
   if(destination){location.replace(destination);return;}
   if(!page){canPlay=true;document.body.removeAttribute('data-auth-pending');return;}
   $('account-continue').href=returnPath();
+  if(document.body.dataset.entryView==='menu'){$('mode-menu-title').focus({preventScroll:true});return;}
   widget(new URLSearchParams(location.search).get('mode')==='sign-up'?'sign-up':'sign-in');
  }
  function widget(mode){
@@ -72,7 +82,7 @@ import {createApiClient} from '../shared/api-client.js';
    const config=await response.json();provider=config.provider;configured=config.configured===true;
    if(provider==='sites'){
     user=config.user??null;render();
-    for(const el of document.querySelectorAll('[data-auth-link]')){el.href='/signin-with-chatgpt?return_to='+encodeURIComponent(ADVENTURE);el.textContent='Entrar con ChatGPT';el.target='_top';}
+    for(const el of document.querySelectorAll('[data-auth-link]')){el.href='/signin-with-chatgpt?return_to='+encodeURIComponent(MENU);el.textContent='Entrar con ChatGPT';el.target='_top';}
     finishEntry();
     return;
    }

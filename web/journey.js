@@ -179,7 +179,6 @@
     $('enter-mission').addEventListener('click', () => choose(current, true));
     $('route-toggle').addEventListener('click', openMap);
     $('feedback-map').addEventListener('click', openMap);
-    $('brand-map').addEventListener('click', event => { event.preventDefault(); navigate('#map-'+((current?.chapter??0)+1)); });
     $('previous-chapter').addEventListener('click', () => chapter(current.chapter-1));
     $('next-chapter').addEventListener('click', () => chapter(current.chapter+1));
     document.addEventListener('atlas:tile-inspect',event=>{$('world-status').textContent=event.detail.summary;});
