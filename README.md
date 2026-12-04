@@ -4,6 +4,8 @@ Aventura educativa en español con **90 misiones**, construida a partir de la pr
 
 La integración de **cuentas propias con Clerk** y el despliegue independiente en **Cloudflare Workers + D1** incorpora registro, acceso con correo o nombre de usuario, Google y Apple, respaldos separados por cuenta y sincronización de misiones y proyectos. El [sitio de pruebas para el evento](https://miaubit.robotica-java.workers.dev) usa la instancia de desarrollo de Clerk. Consulta [configuración, arquitectura y verificación del login](docs/cuentas-y-cloudflare.md).
 
+Diego desarrollará el backend y la base de datos; el frontend mantiene el diseño, Clerk y el consumo de la API. El [contrato de integración](docs/backend-contract.md) detalla endpoints, formatos, identidad, revisiones y pruebas. `shared/api-client.js` centraliza las solicitudes y admite configurar el origen del futuro servicio sin cambiar las pantallas; el destino predeterminado conserva el backend actual.
+
 - **Repositorio:** [Jexxe0012/robotica-java](https://github.com/Jexxe0012/robotica-java).
 - **Despliegue privado:** [Abrir Robótica Java](https://huerto-java-josue.sandobaljosue16.chatgpt.site).
 - **Comprobaciones automáticas:** [GitHub Actions](https://github.com/Jexxe0012/robotica-java/actions).
