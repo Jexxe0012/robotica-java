@@ -2,12 +2,14 @@
 
 Aventura educativa en español con **90 misiones**, construida a partir de la primera versión Huerto Java. Se aprende a leer, predecir, ordenar, depurar y escribir código, con Miaubit en un entorno 2D pixel art y un inspector de variables, objetos, referencias y llamadas.
 
+La identidad del sitio usa el símbolo de Miaubit y el nombre **Las aventuras de Miaubit** en el acceso, la historia y los proyectos. Consulta los [archivos y criterios de la marca](docs/branding.md).
+
 La integración de **cuentas propias con Clerk** y el despliegue independiente en **Cloudflare Workers + D1** incorpora registro, acceso con correo o nombre de usuario, Google y Apple, respaldos separados por cuenta y sincronización de misiones y proyectos. El [sitio de pruebas para el evento](https://miaubit.robotica-java.workers.dev) usa la instancia de desarrollo de Clerk. Consulta [configuración, arquitectura y verificación del login](docs/cuentas-y-cloudflare.md).
 
 Diego desarrollará el backend y la base de datos; el frontend mantiene el diseño, Clerk y el consumo de la API. El [contrato de integración](docs/backend-contract.md) detalla endpoints, formatos, identidad, revisiones y pruebas. `shared/api-client.js` centraliza las solicitudes y admite configurar el origen del futuro servicio sin cambiar las pantallas; el destino predeterminado conserva el backend actual.
 
 - **Repositorio:** [Jexxe0012/robotica-java](https://github.com/Jexxe0012/robotica-java).
-- **Despliegue privado:** [Abrir Robótica Java](https://huerto-java-josue.sandobaljosue16.chatgpt.site).
+- **Despliegue privado:** [Abrir Miaubit](https://huerto-java-josue.sandobaljosue16.chatgpt.site).
 - **Comprobaciones automáticas:** [GitHub Actions](https://github.com/Jexxe0012/robotica-java/actions).
 
 El proyecto enseña Java, mientras que la aplicación web y el intérprete están implementados en JavaScript. Phaser 4 renderiza el tablero 2D; el intérprete Java sigue determinando los movimientos y el resultado de cada misión. Los ejercicios descargables se ejecutan con un JDK real. No requiere Minecraft ni un servidor de Minecraft.
@@ -94,7 +96,7 @@ La evaluación es formativa. Las soluciones y reglas están en el código enviad
 ### Organización del código
 
 ```text
-robotica-java/
+miaubit/
 ├── .github/workflows/ci.yml   # Pruebas y build en GitHub
 ├── .openai/hosting.json       # Identidad del Site y binding lógico DB
 ├── db/schema.ts              # Definiciones Drizzle de las tablas
@@ -164,8 +166,8 @@ Cada capítulo combina predicción, ejercicios de Parsons con controles accesibl
 Se requiere Git y Node.js 24. Un JDK 21 es necesario únicamente para comprobar o ejecutar las exportaciones Java. Después de aceptar la invitación al repositorio:
 
 ```sh
-git clone https://github.com/Jexxe0012/robotica-java.git
-cd robotica-java
+git clone https://github.com/Jexxe0012/robotica-java.git miaubit
+cd miaubit
 npm ci
 ```
 

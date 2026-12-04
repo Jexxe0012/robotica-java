@@ -1,0 +1,15 @@
+/* Shared Miaubit mark and wordmark. The PNG keeps the character's real silhouette. */
+.miaubit-brand{display:inline-flex;align-items:center;gap:10px;min-width:0;line-height:1;text-decoration:none;text-shadow:none}
+.miaubit-symbol{display:block;width:48px;height:48px;flex-shrink:0;object-fit:contain;image-rendering:pixelated}
+.miaubit-wordmark{display:block;min-width:0}
+.miaubit-brand .miaubit-label{display:block;margin:0 0 3px;color:#bfbcd0;font:500 .6875rem/1.1 var(--pixel);letter-spacing:.045em;white-space:nowrap}
+.miaubit-brand .miaubit-name{display:block;margin:0;color:#d1b9eb;font:700 1.625rem/1.05 var(--pixel);letter-spacing:.035em;white-space:nowrap;text-shadow:2px 2px 0 #090d18}
+.miaubit-brand:hover .miaubit-name{color:#f0d7a2}
+.account-brand.miaubit-brand{gap:16px}
+.account-brand .miaubit-symbol{width:76px;height:76px}
+.account-brand .miaubit-label{font-size:1rem;margin-bottom:5px}
+.account-brand .miaubit-name{font-size:2.75rem}
+@media(max-width:760px){
+ .account-brand.miaubit-brand{gap:12px}.account-brand .miaubit-symbol{width:52px;height:52px}.account-brand .miaubit-label{font-size:.8125rem;margin-bottom:3px}.account-brand .miaubit-name{font-size:1.875rem}
+}
+@media(max-width:550px){.miaubit-brand{gap:8px}.miaubit-symbol{width:38px;height:38px}.miaubit-brand .miaubit-name{font-size:1.375rem}.miaubit-brand .miaubit-label{font-size:.625rem}.account-brand .miaubit-name{font-size:1.875rem}.account-brand .miaubit-label{font-size:.8125rem}}

@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="miaubit-api-base" content="">
 <title>Modo Proyecto · Las aventuras de Miaubit</title><meta name="description" content="Construye proyectos completos en Java con Miaubit usando todo lo que aprendiste en las 90 misiones.">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23080d10'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-size='22' fill='%236dbb91'%3E%7B%7D%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="assets/miaubit-mark.png"><link rel="apple-touch-icon" href="assets/miaubit-mark.png">
 <link rel="stylesheet" href="proyectos/proyectos.css">
 <link rel="stylesheet" href="proyectos/taller.css">
 <script src="assets.js" defer></script>
@@ -14,12 +14,13 @@
 <script src="proyectos/niveles.js" defer></script>
 <script src="proyectos/escena.js" defer></script>
 <link rel="stylesheet" href="account.css"><script src="player-progress.js" defer></script><script src="account.js" defer></script>
+<link rel="stylesheet" href="branding.css">
 <script src="proyectos/taller.js" defer></script>
 <script src="proyectos/pagina.js" defer></script>
 </head><body data-game-page="true" data-auth-pending>
 <p id="game-access-status" class="game-access-status" role="status">Revisando tu sesión…</p>
 <a class="skip-link" href="#workshop-title">Saltar al taller</a>
-<header class="bar"><a class="brand" href="/?menu=1" data-menu-link aria-label="Las aventuras de Miaubit · Volver al menú principal"><span class="brand-mark" aria-hidden="true">{ }</span><span>ROBÓTICA <strong>JAVA</strong><small>MODO PROYECTO</small></span></a><a class="button subtle" href="/?menu=1" data-menu-link>← Menú principal</a></header>
+<header class="bar"><a class="brand miaubit-brand" href="/?menu=1" data-menu-link aria-label="Las aventuras de Miaubit · Volver al menú principal"><img class="miaubit-symbol" src="assets/miaubit-mark.png" width="48" height="48" alt=""><span class="miaubit-wordmark"><span class="miaubit-label">LAS AVENTURAS DE</span><strong class="miaubit-name">MIAUBIT</strong></span></a><a class="button subtle" href="/?menu=1" data-menu-link>← Menú principal</a></header>
 <main id="inicio" class="wrap">
  <div class="project-account-note"><p id="project-sync-status" role="status">Preparando tus proyectos…</p><div class="account-links"><a href="/" data-auth-link="sign-in" data-account-guest>Iniciar sesión</a><a href="/?manage=1" data-account-manage data-account-signed hidden>Mi cuenta</a><button type="button" class="text-button" id="project-import" hidden>Importar proyectos anteriores de este navegador</button></div></div>
  <div id="project-conflict" class="project-account-note" hidden><p>Hay una versión más reciente en tu cuenta. Descarga tus cambios locales antes de cargarla.</p><div class="account-links"><button id="project-backup-download" class="button secondary" type="button">Descargar respaldo local</button><button id="project-use-cloud" class="button secondary" type="button">Cargar versión de mi cuenta</button></div></div>
