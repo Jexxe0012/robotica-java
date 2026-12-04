@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-const origin=new URL(process.argv[2]??'https://miaubit.robotica-java.workers.dev');
+const origin=new URL(process.argv[2]??'https://miaubit.aventuras-miaubit.workers.dev');
 assert.equal(origin.protocol,'https:','Usa el origen HTTPS del despliegue.');
 assert.equal(origin.href,origin.origin+'/','Indica solo el origen, sin rutas ni parámetros.');
 assert.equal(origin.username+origin.password,'','No incluyas credenciales en la URL.');

@@ -1,6 +1,6 @@
 # Backend y publicación de Miaubit
 
-El equipo mantiene un único servicio en Cloudflare: el Worker `miaubit` sirve el juego y la API; D1 `miaubit-progress` guarda los datos. Clerk administra las cuentas. La instalación actual está en <https://miaubit.robotica-java.workers.dev> y usa **Clerk de desarrollo**. No se cambió de proveedor ni se migró el progreso existente.
+El equipo mantiene un único servicio en Cloudflare: el Worker `miaubit` sirve el juego y la API; D1 `miaubit-progress` guarda los datos. Clerk administra las cuentas. La instalación actual está en <https://miaubit.aventuras-miaubit.workers.dev> y usa **Clerk de desarrollo**. No se cambió de proveedor ni se migró el progreso existente.
 
 ## Datos y acceso
 

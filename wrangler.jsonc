@@ -11,7 +11,7 @@
     "run_worker_first": ["/api/*", "/cuenta", "/cuenta.html"]
   },
   "vars": {
-    "APP_ORIGIN": "https://miaubit.robotica-java.workers.dev"
+    "APP_ORIGIN": "https://miaubit.aventuras-miaubit.workers.dev"
   },
   "d1_databases": [{
     "binding": "DB",
