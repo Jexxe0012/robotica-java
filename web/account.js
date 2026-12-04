@@ -5,6 +5,7 @@ import {createApiClient} from '../shared/api-client.js';
 (() => {
  const $=id=>document.getElementById(id),page=document.body.dataset.accountPage==='true';
  let user=null,provider='clerk',configured=false,error=false,clerk=null,initialId,canPlay=false,api;
+ const accountName=account=>[account?.username,account?.fullName,account?.firstName,account?.primaryEmailAddress?.emailAddress].find(value=>typeof value==='string'&&value.trim())?.trim()??'Tu cuenta';
  const localization={...esES,formFieldInputPlaceholder__signUpPassword:'Crea una contraseña'};
  const appearance={
   variables:{colorPrimary:'#d59b48',colorBackground:'#0b1416',colorInputBackground:'#14231f',colorInputText:'#e3eee7',colorText:'#e3eee7',colorTextSecondary:'#b4c9bd',colorDanger:'#ffb4ad',borderRadius:'0.25rem',fontFamily:'system-ui, sans-serif',fontSize:'1rem'},
@@ -96,7 +97,7 @@ import {createApiClient} from '../shared/api-client.js';
    ]);
    clerk=window.Clerk;await clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor},localization,appearance});
    const current=clerk.session?.status==='active'?clerk.user:null;
-   user=current?{id:current.id,name:current.firstName??current.username??current.primaryEmailAddress?.emailAddress??'Tu cuenta'}:null;
+   user=current?{id:current.id,name:accountName(current)}:null;
    initialId=user?.id??null;
    clerk.addListener(({user:next,session})=>{const id=session?.status==='active'?next?.id??null:null;if(id!==initialId)location.replace(id?(page?returnPath():location.href):'/');});
    render();
