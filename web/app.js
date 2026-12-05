@@ -39,7 +39,10 @@ function renderParsons(){const list=chunks();$('parsons').replaceChildren();list
 function renderRoute(announce=false){AtlasAdventure.route(current,completed);AdventureUI.update(current,completed);GameHub.update(current,completed,{announce});}
 function renderState(state,snap=false){
  if(!state)return;
- AtlasAdventure.world(state,snap);AdventureAudio.observe(state,snap);
+ // A destination is part of the answer in prediction challenges. Mask only
+ // the visual snapshot so execution, grading and delivery rules keep it.
+ const visible=current.mode==='predict'&&!result?{...state,world:{...state.world,targets:[]}}:state;
+ AtlasAdventure.world(visible,snap);AdventureAudio.observe(state,snap);
  $('object-state').replaceChildren();for(const object of state.objects){const card=node('div',undefined,'object-card');card.append(node('strong',`${object.robot?.name??object.cls} · #${object.id}`));if(object.robot){const r=object.robot;card.append(node('span',`(${r.x}, ${r.y}) · energía ${r.energy} · carga ${r.cargo} · entregas ${r.delivered}`));}for(const [name,v] of Object.entries(object.fields))card.append(node('div',`${name}: ${v.text}`));if(object.items)card.append(node('span','['+object.items.join(', ')+']'));$('object-state').append(card);}
  $('variable-state').replaceChildren();for(const [name,v] of Object.entries(state.vars))$('variable-state').append(node('span',`${v.type} ${name} = ${v.text}`,'variable'));$('call-stack').textContent='Pila: '+state.stack.join(' → ');$('console-output').textContent=state.output.length?state.output.join('\n'):'Sin mensajes de consola.';$('output-count').textContent=`${state.output.length} mensajes`;
 }

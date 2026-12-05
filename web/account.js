@@ -4,6 +4,7 @@ import {createApiClient} from '../shared/api-client.js';
 
 (() => {
  const $=id=>document.getElementById(id),page=document.body.dataset.accountPage==='true';
+ const guestRequested=new URLSearchParams(location.search).get('guest')==='1';
  let user=null,provider='clerk',configured=false,error=false,clerk=null,initialId,canPlay=false,api;
  const accountName=account=>[account?.username,account?.fullName,account?.firstName,account?.primaryEmailAddress?.emailAddress].find(value=>typeof value==='string'&&value.trim())?.trim()??'Tu cuenta';
  const localization={...esES,formFieldInputPlaceholder__signUpPassword:'Crea una contraseña'};
@@ -28,7 +29,7 @@ import {createApiClient} from '../shared/api-client.js';
   for(const el of document.querySelectorAll('[data-menu-link]')){
    const next=new URL(el.href,location.origin);if(!user&&guestAccess())next.searchParams.set('guest','1');else next.searchParams.delete('guest');el.href=next.pathname+next.search+next.hash;
   }
-  for(const el of document.querySelectorAll('[data-account-signout]'))el.hidden=provider!=='clerk';
+  for(const el of document.querySelectorAll('[data-account-signout]'))el.hidden=!user||provider!=='clerk';
   if(!page)return;
   const params=new URLSearchParams(location.search),view=accountView({signedIn:!!user,manage:params.has('manage'),guestAllowed:guestAccess(),menuRequested:params.get('menu')==='1'}),showMenu=view==='menu';
   document.body.dataset.entryView=view;
@@ -49,9 +50,10 @@ import {createApiClient} from '../shared/api-client.js';
   const timer=setTimeout(()=>reject(new Error('Clerk timeout')),12000);
   script.onload=()=>{clearTimeout(timer);resolve();};script.onerror=()=>{clearTimeout(timer);reject(new Error('Clerk unavailable'));};document.head.append(script);
  });}
- function returnPath(){return accountReturn(location.search,location.hash,location.origin);}
+ function withoutGuest(path){const next=new URL(path,location.origin);next.searchParams.delete('guest');return next.pathname+next.search+next.hash;}
+ function returnPath(){return withoutGuest(accountReturn(location.search,location.hash,location.origin));}
  function accountURL(mode='sign-in'){
-  const next=location.pathname+location.search+location.hash;
+  const next=withoutGuest(location.pathname+location.search+location.hash);
   return loginURL(next,mode);
  }
  function guestAccess(){
@@ -79,6 +81,9 @@ import {createApiClient} from '../shared/api-client.js';
  async function initialize(){
   try{
    api=createApiClient({origin:location.origin,baseURL:document.querySelector('meta[name="miaubit-api-base"]')?.content??'',getToken:()=>clerk?.session?.getToken()});
+   // A workshop link deliberately uses a separate temporary player, even when
+   // this browser already has a Clerk session. Leave that real session intact.
+   if(guestRequested){guestAccess();render();finishEntry();return;}
    const response=await api.request('/api/auth/config',{signal:AbortSignal.timeout(7000)});if(!response.ok)throw new Error('Auth config');
    const config=await response.json();provider=config.provider;configured=config.configured===true;
    if(provider==='sites'){
@@ -106,6 +111,7 @@ import {createApiClient} from '../shared/api-client.js';
  }
  async function request(path,init={}){
   await ready;
+  if(guestRequested&&path!=='/api/auth/config')throw Object.assign(new Error('El modo invitado no guarda ni consulta el progreso de tu cuenta.'),{status:403});
   if(!api)throw Object.assign(new Error('No pudimos conectar con el servicio del juego.'),{status:503});
   return api.request(path,init,{authenticated:provider==='clerk'});
  }
@@ -125,6 +131,17 @@ import {createApiClient} from '../shared/api-client.js';
   if(!clerk)return;
   el.disabled=true;
   try{sessionStorage.removeItem('miaubit-guest-entry');await clerk.signOut({redirectUrl:'/'});}catch{el.disabled=false;report('No pudimos cerrar sesión. Vuelve a intentarlo.');}
+ });
+ // Preserve temporary play through static and dynamically created game links.
+ // Account/sign-in links deliberately leave guest mode instead.
+ document.addEventListener('click',event=>{
+  if(event.defaultPrevented||user||!guestAccess())return;
+  const link=event.target.closest?.('a[href]');if(!link||link.hasAttribute('data-auth-link'))return;
+  const next=new URL(link.href,location.origin);
+  const game=['/aventura','/aventura.html','/proyectos','/proyectos.html'].includes(next.pathname);
+  const menu=['/','/index.html'].includes(next.pathname)&&next.searchParams.get('menu')==='1';
+  if(next.origin!==location.origin||(!game&&!menu))return;
+  next.searchParams.set('guest','1');link.href=next.pathname+next.search+next.hash;
  });
  const ready=initialize();
  window.MiaubitAccount={ready,request,owner,storage,report,get canPlay(){return canPlay;},get user(){return user;},get configured(){return configured;},get provider(){return provider;}};
