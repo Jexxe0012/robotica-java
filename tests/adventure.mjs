@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import '../web/worlds.js';
 import '../web/lessons.js';
 import '../web/campaign.js';
+import './prediction-display.mjs';
 const campaign=globalThis.ExpeditionCampaign,layouts=new Set(),tilesets=new Set();
 assert.equal(campaign.regions.length,9);
 assert.deepEqual(campaign.regions.flatMap(r=>r.ids),JavaCourse.levels.map(m=>m.id),'Every real mission has a chapter story');
