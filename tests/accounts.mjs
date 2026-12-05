@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import {DatabaseSync} from 'node:sqlite';
 import {generateKeyPairSync,sign} from 'node:crypto';
 import {cloudflareWorker} from '../server/cloudflare.js';
+import {testGuestSessions} from './account-guest-session.mjs';
 
 // Exercise real Clerk signature verification, not an authentication mock.
 const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048});
@@ -65,5 +66,6 @@ assert.equal(cache.read(storage,'user_a').completed.length,1);assert.equal(cache
 const merged=cache.merge({completed:['m03'],lastMission:'m04'},cache.read(storage,'user_a'));
 assert.equal(merged.completed.length,2);assert.equal(merged.lastMission,'m02');assert.equal(merged.pending,true);
 assert.equal(cache.write(null,'guest',merged),false,'Unavailable browser storage is handled');
+await testGuestSessions({origin,fetchWorker:fetch,auth:a,cache});
 db.close();
 console.log('PASS: deployment readiness, real Clerk JWT verification, expiration/origin/impersonation rejection, isolated cloud progress, project conflict protection and per-account offline backups.');
