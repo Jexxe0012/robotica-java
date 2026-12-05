@@ -38,6 +38,7 @@ for(const [url,file,type] of [
  ['/worlds.js', 'web/worlds.js', 'text/javascript'],
  ['/worlds.css', 'web/worlds.css', 'text/css'],
  ['/retro.css', 'web/retro.css', 'text/css'],
+ ['/typography.css', 'web/typography.css', 'text/css'],
  ['/adventure-scene.js', 'web/adventure-scene.js', 'text/javascript'],
  ['/campaign.js', 'web/campaign.js', 'text/javascript'],
  ['/achievements.js','web/achievements.js','text/javascript'],
@@ -52,6 +53,8 @@ for(const [url,file,type] of [
   ['/'+r.terrain,'web/'+r.terrain,'image/webp']
  ]),
  ['/assets/fonts/pixelify-sans.ttf', 'web/assets/fonts/pixelify-sans.ttf', 'font/ttf'],
+ ['/assets/fonts/jetbrains-mono.woff2', 'web/assets/fonts/jetbrains-mono.woff2', 'font/woff2'],
+ ['/assets/fonts/JETBRAINS-MONO-OFL.txt', 'web/assets/fonts/JETBRAINS-MONO-OFL.txt', 'text/plain'],
  ['/assets/fonts/OFL.txt', 'web/assets/fonts/OFL.txt', 'text/plain'],
  ['/assets/atlas-crt.png', 'web/assets/atlas-crt.png', 'image/png'],
  ['/assets/atlas-directions.png', 'web/assets/atlas-directions.png', 'image/png'],
@@ -96,9 +99,9 @@ for(const removed of ['chapter-one.js','phaser-world.js','robot.css']){
  assert(!runtime.includes(removed),removed+' stays removed');
  assert.equal((await worker.fetch(new Request('https://example.test/'+removed),{})).status,404);
 }
-const usedAssets=new Set(['assets/PHASER-LICENSE.txt','assets/fonts/OFL.txt',...regions.map(r=>r.image),...campaign.flatMap(r=>[r.map,r.tiles,r.terrain])]);
+const usedAssets=new Set(['assets/PHASER-LICENSE.txt','assets/fonts/OFL.txt','assets/fonts/JETBRAINS-MONO-OFL.txt',...regions.map(r=>r.image),...campaign.flatMap(r=>[r.map,r.tiles,r.terrain])]);
 const texts=[html,...await Promise.all(runtime.filter(name=>/\.(css|js)$/.test(name)).map(name=>readFile('web/'+name,'utf8')))];
-for(const text of texts)for(const match of text.matchAll(/assets\/[\w./-]+\.(?:png|webp|ttf|txt|svg)/g))usedAssets.add(match[0]);
+for(const text of texts)for(const match of text.matchAll(/assets\/[\w./-]+\.(?:png|webp|ttf|woff2|txt|svg)/g))usedAssets.add(match[0]);
 async function inspect(directory,prefix='assets'){
  for(const entry of await readdir(directory,{withFileTypes:true})){const name=prefix+'/'+entry.name;if(entry.isDirectory())await inspect(directory+'/'+entry.name,name);else assert(usedAssets.has(name),name+' is used by the game or required attribution');}
 }

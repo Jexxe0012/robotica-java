@@ -1,0 +1,45 @@
+/* Keep the pixel lettering; give numbers and Java unambiguous, shared glyphs. */
+@font-face {
+  font-family: 'Miaubit Mono';
+  src: url('assets/fonts/jetbrains-mono.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Miaubit Figures';
+  src: url('assets/fonts/jetbrains-mono.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
+:root {
+  --mono: 'Miaubit Mono', 'Cascadia Code', 'Consolas', monospace;
+  --figures: 'Miaubit Mono', 'Consolas', monospace;
+  --pixel: 'Miaubit Figures', 'Pixelify Sans', 'Courier New', monospace;
+}
+
+/* A fixed width and a dotted zero separate 2/5/S, 0/O and 1/I/l. */
+.map-node, .chapter-number, .chapter-count, .progress-hud,
+.game-hud strong, .collection-total > span:first-child,
+.gate-count strong, .hud dd, .achievement-count, .count,
+.line-number, .gutter, #nav-achievement-count, #trace-counter,
+input[type='number'] {
+  font-family: var(--figures);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0;
+  text-shadow: none;
+}
+
+/* Each Java character must stay visible: >=, !=, == and -> are not ligatures. */
+code, pre, .code-display, .code-editor, .code, .highlight,
+.gutter, .line-number, .variable, .object-card, .object dl {
+  font-variant-ligatures: none;
+  font-feature-settings: 'liga' 0, 'clig' 0, 'calt' 0;
+}
+.line-number, .gutter { color: #9cb3a7; }
+
+/* The highlighted code and editable overlay must use identical metrics. */
+.highlight, .code { font-kerning: none; }
+.account-name, #event-player-name { font-family: var(--font); }
