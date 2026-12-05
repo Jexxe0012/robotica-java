@@ -1,0 +1,9 @@
+/* Only these two glyphs override Pixelify Sans. Every other character is original. */
+@font-face {
+  font-family: 'Pixelify Sans';
+  src: url('assets/fonts/miaubit-pixel-digits.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0032, U+0035;
+}

@@ -16,7 +16,7 @@ const env={...process.env,DB:binding};
 const ids=new Set(Array.from({length:90},(_,i)=>'m'+String(i+1).padStart(2,'0')));
 const files=new Set(['phaser.js']);
 async function discover(directory,prefix=''){
- for(const entry of await readdir(directory,{withFileTypes:true})){const name=prefix+entry.name;if(entry.isDirectory())await discover(path.join(directory,entry.name),name+'/');else if(entry.isFile()&&/\.(html|css|js|json|svg|png|webp|ttf|txt)$/.test(name))files.add(name);}
+  for(const entry of await readdir(directory,{withFileTypes:true})){const name=prefix+entry.name;if(entry.isDirectory())await discover(path.join(directory,entry.name),name+'/');else if(entry.isFile()&&/\.(html|css|js|json|svg|png|webp|ttf|woff2|txt)$/.test(name))files.add(name);}
 }
 await discover('web');
 const account=await accountBrowser();
