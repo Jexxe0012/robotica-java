@@ -3,7 +3,6 @@
 // and Miaubit walking through the frames of a run. Phaser is loaded the first time a level needs the stage.
 (() => {
  const CELL=48,COLS=6,ROWS=5,PAD=8,W=COLS*CELL+PAD*2,H=ROWS*CELL+PAD*2,STEP=300;
- const mono=getComputedStyle(document.documentElement).getPropertyValue('--mono').trim()||'monospace';
  // Interpreter directions are 0 east, 1 south, 2 west, 3 north; the sheet rows are south, north, east and west.
  const ROW=[2,0,3,1],idle=dir=>ROW[dir]*4,DIR={'1,0':0,'0,1':1,'-1,0':2,'0,-1':3},SHIFT=[[1,0],[0,1],[-1,0],[0,-1]];
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches,center=(x,y)=>({x:PAD+(x+.5)*CELL,y:PAD+(y+.5)*CELL});
@@ -35,7 +34,7 @@
    if(look==='cristales'){g.fillStyle(0x8fd3f0,.18).fillCircle(p.x,p.y+2,17);g.fillStyle(0x5fa8d8).fillTriangle(p.x-11,p.y,p.x,p.y-16,p.x+11,p.y).fillTriangle(p.x-11,p.y,p.x,p.y+14,p.x+11,p.y);g.fillStyle(0xd9f3ff).fillTriangle(p.x-5,p.y-2,p.x,p.y-12,p.x+2,p.y-2);g.fillStyle(0x3d6fa8).fillTriangle(p.x,p.y+14,p.x+11,p.y,p.x+3,p.y+2);}
    else g.fillStyle(0x714c2d).fillRect(p.x-13,p.y-13,26,26).lineStyle(2,0xdcb56c).strokeRect(p.x-13,p.y-13,26,26).lineBetween(p.x-11,p.y-11,p.x+11,p.y+11);
    if(count<2){scene.boxLabels.get(key)?.destroy();scene.boxLabels.delete(key);continue;}
-   let label=scene.boxLabels.get(key);if(!label){label=scene.add.text(p.x+10,p.y-22,'',{fontFamily:mono,fontSize:'12px',color:'#ffe5a3',backgroundColor:'#241b12',padding:{x:2,y:1}}).setDepth(8);scene.boxLabels.set(key,label);}label.setText(String(count));
+   let label=scene.boxLabels.get(key);if(!label){label=scene.add.text(p.x+10,p.y-22,'',{fontFamily:'monospace',fontSize:'10px',color:'#ffe5a3',backgroundColor:'#241b12',padding:{x:2,y:1}}).setDepth(8);scene.boxLabels.set(key,label);}label.setText(String(count));
   }
   for(const [key,label] of scene.boxLabels)if(!live.has(key)){label.destroy();scene.boxLabels.delete(key);}
  }
@@ -43,7 +42,7 @@
   let actor=scene.actors.get(robot.id);
   if(!actor){
    const p=center(robot.x,robot.y);
-   actor={shadow:scene.add.ellipse(p.x,p.y+18,30,8,0x050a0b,.5).setDepth(4),sprite:scene.add.sprite(p.x,p.y-4,'miaubit-camina',idle(robot.dir)).setDepth(5+index),label:scene.add.text(p.x,p.y+16,robot.name,{fontFamily:mono,fontSize:'11px',color:'#eef1d6',backgroundColor:'#14241bcc',padding:{x:2,y:0}}).setOrigin(.5,0).setDepth(10)};
+   actor={shadow:scene.add.ellipse(p.x,p.y+18,30,8,0x050a0b,.5).setDepth(4),sprite:scene.add.sprite(p.x,p.y-4,'miaubit-camina',idle(robot.dir)).setDepth(5+index),label:scene.add.text(p.x,p.y+16,robot.name,{fontFamily:'monospace',fontSize:'9px',color:'#eef1d6',backgroundColor:'#14241bcc',padding:{x:2,y:0}}).setOrigin(.5,0).setDepth(10)};
    if(index)actor.sprite.setTint(0x9fc2dd);scene.actors.set(robot.id,actor);
   }
   return actor;
@@ -99,11 +98,7 @@
     create(){
      scene=this;drawBoard(this.add.graphics());this.items=this.add.graphics().setDepth(2);this.fx=this.add.graphics().setDepth(11);
      for(let row=0;row<4;row++)this.anims.create({key:'walk-'+row,frames:this.anims.generateFrameNumbers('miaubit-camina',{start:row*4,end:row*4+3}),frameRate:10,repeat:-1});
-     snap(latest);
-     document.fonts?.load('12px "Miaubit Mono"').then(()=>{
-      for(const child of this.children?.list??[])if(child.type==='Text')child.updateText();
-     }).catch(()=>{});
-     resolve();
+     snap(latest);resolve();
     }
    }
    game=new Phaser.Game({type:Phaser.AUTO,parent:container,width:W,height:H,backgroundColor:'#08110f',pixelArt:true,roundPixels:true,input:{mouse:false,touch:false},scale:{mode:Phaser.Scale.NONE,zoom},banner:false,scene:[StageScene]});

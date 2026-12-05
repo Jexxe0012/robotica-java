@@ -1,21 +1,12 @@
-# Tipografía y caracteres de Miaubit
+# Correcciones puntuales de Pixelify Sans
 
-La identidad conserva Pixelify Sans para las letras de los títulos y controles. Los dígitos usan una cara numérica independiente para distinguir `2`, `5` y `S`, incluso dentro de un título pixelado. Los contadores, números de misión y capítulos usan cifras de ancho fijo y sin sombra.
+El juego conserva sus fuentes, tamaños, sombras y distribución originales. Solo se corrige la silueta de los dígitos **2** y **5** dentro de Pixelify Sans:
 
-El código, la consola, los objetos y las coordenadas comparten JetBrains Mono. El cero tiene un punto y las formas de `1`, `I` y `l` son distintas. En código se desactivan las ligaduras para que `>=`, `!=`, `==` y las demás secuencias conserven sus caracteres separados. El editor del modo Proyecto y su capa de resaltado usan las mismas métricas.
+- El 2 tiene una diagonal escalonada y una base horizontal completa.
+- El 5 tiene una barra superior completa y un tramo vertical izquierdo.
 
-## Recursos y reglas compartidas
+`web/typography.css` registra una cara parcial de la misma familia con `unicode-range: U+0032, U+0035`. Las demás letras, cifras y símbolos siguen usando el archivo original sin modificar. Los editores y las coordenadas conservan sus fuentes anteriores.
 
-- `web/typography.css` define `--pixel`, `--mono` y `--figures`. Las tres páginas principales lo cargan.
-- `web/assets/fonts/jetbrains-mono.woff2` es la fuente variable oficial, comprimida a WOFF2 sin cambiar sus glifos. Ocupa 113720 bytes y contiene los pesos 100-800. Las dos caras CSS comparten el archivo; `Miaubit Figures` se limita a los dígitos mediante `unicode-range`.
-- El archivo procede de [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), `fonts/variable/JetBrainsMono[wght].ttf`. Se conserva su licencia SIL OFL en `JETBRAINS-MONO-OFL.txt`. No se necesita una petición a un proveedor externo para mostrar la fuente.
-- Phaser toma `--mono` y vuelve a dibujar sus etiquetas cuando termina la carga de la fuente. La tarjeta del evento toma `--pixel`.
-- Al activar coordenadas desde la vista panorámica en un teléfono, la cámara enfoca el área de misión para poder leer las etiquetas. El botón de cámara sigue permitiendo volver al mapa completo.
+La corrección usa el ancho de avance, los márgenes, la altura, los bloques y los pesos 400-700 de Pixelify Sans. Si falla la carga del archivo parcial, sigue disponible la fuente original.
 
-## Revisión de cambios futuros
-
-Comprobar `2 5 S`, `0 O`, `1 I l`, `{ }`, `[ ]`, `( )`, `!=`, `==`, `<=` y `>=` tanto en escritorio como en una vista de 390 px. Revisar números de capítulos, nodos del camino, energía, logros, coordenadas, consola y las dos capas del editor de proyectos. La cuadrícula se debe leer sin que el nombre de Miaubit tape la coordenada de la fila siguiente.
-
-Las fuentes tienen alternativas locales si el archivo falla. Los recursos WOFF2 usan `font/woff2`, se incluyen en el versionado de recursos y se verifican junto con el resto de archivos del juego.
-
-Revisión de esta entrega: navegador Chromium en escritorio y vista de 390 × 844 para menú, mapa, M23, logros y editor de proyectos. Se comprobó la igualdad de familia, tamaño y altura de línea entre el resaltado y el área editable del taller. La ejecución de M23 terminó con «Misión resuelta», posición (1,2) y energía 19 en una sesión local de invitado. El enfoque de coordenadas en móvil se comprobó al activar la casilla desde la vista panorámica. No se hizo una prueba en un teléfono físico ni una descarga nueva de la tarjeta con una cuenta real.
+`web/assets/fonts/miaubit-pixel-digits.woff2` ocupa alrededor de 1 KB. Se genera con `tools/build-pixel-digits.py`, que requiere `fonttools[woff]` solo para regenerarlo. El juego no tiene esa dependencia. La fuente original y su licencia SIL OFL permanecen en `pixelify-sans.ttf` y `OFL.txt`; la cara parcial tiene el nombre interno «Miaubit Pixel Digits».
