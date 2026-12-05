@@ -15,18 +15,18 @@ La tarjeta es un recuerdo de participación accesible mediante ese enlace. No ce
 | 1 · Movimientos | Josué | M01 · Tres pasos, tres cambios | En vivo · 5 min + 2 min de comentarios |
 | 2 · Orientación | Diego | M03 · Girar no es avanzar | Público · 4 min + 3 min de comentarios |
 | 3 · Variables | Josué | M11 · La variable recuerda un valor | Público · 5 min + 3 min de comentarios |
-| 4 · Decisiones | Diego | M21 · Una decisión de energía | Público · 6 min + 3 min de comentarios |
+| 4 · Corregir código | Diego | M23 · El límite también cuenta | Público · 6 min (1 de muestra del editor + 5 para probar) + 3 min de comentarios |
 
-Los cuatro extractos usan el modo de predecir: no requieren escribir código ni ordenar instrucciones. La primera misión es la única demostración; las otras tres son para el público. Durante las rondas, quien presenta controla el tiempo y la otra persona observa. Las respuestas quedan en las notas del equipo y se comentan después de que las personas prueben. La POO se menciona como parte de la aventura completa, sin agregar otro extracto.
+M01, M03 y M11 usan el modo de predecir. El último extracto, M23, permite modificar una condición y ejecutar el código. Josué demuestra M01 al inicio; las otras tres misiones son para el público. En el primer minuto de M23 Diego muestra el editor, ejecuta el programa inicial y usa «Volver a intentar» para volver a editar. Después el público hace la corrección. Durante las rondas, quien presenta controla el tiempo y la otra persona observa. Las respuestas quedan en las notas del equipo y se comentan después de que las personas prueben. La POO se menciona como parte de la aventura completa, sin agregar otro extracto.
 
-Los enlaces de las tres rondas usan `/aventura.html?guest=1#m03`, `/aventura.html?guest=1#m11` y `/aventura.html?guest=1#m21`. El progreso de invitado se conserva en la pestaña y no se incorpora a la cuenta al registrarse. La música y el límite de tiempo organizan las rondas; no hay clasificación ni premios automáticos dentro del juego.
+Los enlaces de las tres rondas usan `/aventura.html?guest=1#m03`, `/aventura.html?guest=1#m11` y `/aventura.html?guest=1#m23`. El progreso de invitado se conserva en la pestaña y no se incorpora a la cuenta al registrarse. La música y el límite de tiempo organizan las rondas; no hay clasificación ni premios automáticos dentro del juego.
 
 ### Respuestas del equipo
 
 - M01: termina en `(3, 2)`, con energía 17.
 - M03: el giro cambia este por sur; termina en `(0, 4)`, con energía 18.
 - M11: `pasos` cambia de 3 a 5 y la consola muestra `5`; el personaje no se mueve.
-- M21: con energía 2, `2 >= 3` es falso; ejecuta `else`, recarga a 20 y queda en `(0, 2)`.
+- M23: cambiar `energia > 3` por `energia >= 3`. La variable local `energia` vale 3. El programa inicial no mueve al robot; el corregido llega a `(1, 2)`, con energía del robot 19. El medidor del robot empieza en 20 y es un dato distinto de esa variable local.
 
 ### Material de proyección y tráiler
 
