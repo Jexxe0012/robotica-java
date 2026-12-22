@@ -46,6 +46,14 @@ npm run check:deploy
 
 Después de cambios de autenticación o persistencia, completar con una cuenta de prueba el recorrido de registro, acceso, misión guardada, recuperación en otro navegador y cierre de sesión. Comprobar el conflicto de código entre dos pestañas y la recuperación después de un corte de conexión.
 
+## Vista previa al compartir
+
+La entrada, la aventura y el Modo Proyecto incluyen etiquetas Open Graph y Twitter Card directamente en el HTML. La portada pixel art del último tráiler se sirve públicamente en `/assets/miaubit-social-v1.png`, con dimensiones nativas de 960 × 540. Leer la tarjeta y la imagen no requiere una cuenta. Los enlaces canónicos conservan solo la página, sin parámetros de invitado, registro ni campaña.
+
+Si cambia el dominio, actualizar las URLs absolutas de estas etiquetas y las pruebas de recursos. Al sustituir la portada, usar un nombre de archivo nuevo para distinguirla de imágenes almacenadas por las aplicaciones de mensajería. El tamaño y formato de la tarjeta dependen de cada aplicación y de los ajustes de quien comparte.
+
+`node tests/assets.mjs`, después de `npm run build`, comprueba la respuesta anónima de la portada, sus bytes y dimensiones, y las etiquetas entregadas a un agente de WhatsApp en las tres páginas.
+
 ## Antes del lanzamiento definitivo
 
 La instancia de desarrollo permite preparar y probar el juego con la dirección gratuita actual. Para activar Clerk en producción hace falta un dominio propio con DNS y configurar las credenciales OAuth de los proveedores. Los usuarios de desarrollo no se copian automáticamente a la instancia de producción: planificar esa transición antes de invitar a jugadores a crear cuentas definitivas. Seguir la [guía oficial de producción de Clerk](https://clerk.com/docs/guides/development/deployment/production).

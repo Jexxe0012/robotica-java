@@ -57,6 +57,7 @@ for(const [url,file,type] of [
  ['/assets/fonts/OFL.txt', 'web/assets/fonts/OFL.txt', 'text/plain'],
  ['/assets/atlas-crt.png', 'web/assets/atlas-crt.png', 'image/png'],
  ['/assets/atlas-directions.png', 'web/assets/atlas-directions.png', 'image/png'],
+ ['/assets/miaubit-social-v1.png', 'web/assets/miaubit-social-v1.png', 'image/png'],
  ...regions.map(r=>['/'+r.image,'web/'+r.image,'image/webp'])
 ]){
  const response=await worker.fetch(new Request('https://example.test'+url),{});
@@ -88,6 +89,38 @@ assert.equal((await worker.fetch(new Request('https://example.test'+imagePath+'?
 assert.equal((await worker.fetch(new Request('https://example.test/?v='+ASSET_VERSION),{})).headers.get('cache-control'),'no-cache','HTML always revalidates');
 assert.equal((await worker.fetch(new Request('https://example.test/api/progress'),{})).headers.get('cache-control'),'no-store','Progress is never cached');
 const builtHTML=await (await worker.fetch(new Request('https://example.test/'),{})).text();
+// Sharing crawlers read the original HTML and image without a player session.
+const shareOrigin='https://miaubit.aventuras-miaubit.workers.dev';
+const shareImage=new URL('/assets/miaubit-social-v1.png',shareOrigin);
+const preview=await worker.fetch(new Request(shareImage,{headers:{'user-agent':'WhatsApp/2.22.20.72 A'}}),{});
+assert.equal(preview.status,200,'The sharing image is public');
+const previewBytes=Buffer.from(await preview.arrayBuffer());
+assert(previewBytes.length<600000,'Sharing image meets the WhatsApp size limit');
+assert.equal(previewBytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a','Preview is an actual PNG');
+assert.equal(previewBytes.readUInt32BE(16),960);
+assert.equal(previewBytes.readUInt32BE(20),540);
+for(const route of ['/', '/aventura.html', '/proyectos.html']){
+ const response=await worker.fetch(new Request(shareOrigin+route+'?guest=1',{headers:{'user-agent':'WhatsApp/2.22.20.72 A'}}),{});
+ assert.equal(response.status,200,route+' does not require signing in to read the preview');
+ const head=(await response.text()).split('</head>')[0];
+ assert(Buffer.byteLength(head)<300000,'Preview metadata is in the first 300 KB of HTML');
+ const meta=key=>{
+  const match=[...head.matchAll(/<meta\s+([^>]+)>/g)].find(([,attrs])=>attrs.includes('property="'+key+'"')||attrs.includes('name="'+key+'"'));
+  return match?.[1].match(/content="([^"]*)"/)?.[1];
+ };
+ assert.equal(meta('og:url'),shareOrigin+route,'Share URLs omit session and campaign parameters');
+ assert.equal(meta('og:image'),shareImage.href);
+ assert.equal(meta('og:image:secure_url'),shareImage.href);
+ assert.equal(meta('og:image:type'),'image/png');
+ assert.equal(meta('og:image:width'),'960');
+ assert.equal(meta('og:image:height'),'540');
+ assert(meta('og:title')?.includes('Miaubit'));
+ assert(meta('og:description')?.includes('Java'));
+ assert(meta('og:image:alt')?.includes('Miaubit'));
+ assert.equal(meta('twitter:card'),'summary_large_image');
+ assert.equal(meta('twitter:image'),shareImage.href);
+ assert(head.includes('<link rel="canonical" href="'+shareOrigin+route+'">'));
+}
 assert(builtHTML.includes(`data-asset-version="${ASSET_VERSION}"`));
 for(const match of builtHTML.matchAll(/(?:src|href)="([^"#]+)"/g))if(/\.(?:js|css|png|webp|ttf|svg)(?:\?|$)/.test(match[1])&&!match[1].startsWith('data:'))assert.equal(new URL(match[1],'https://example.test/').searchParams.get('v'),ASSET_VERSION,match[1]+' versioned in HTML');
 
@@ -105,4 +138,4 @@ async function inspect(directory,prefix='assets'){
  for(const entry of await readdir(directory,{withFileTypes:true})){const name=prefix+'/'+entry.name;if(entry.isDirectory())await inspect(directory+'/'+entry.name,name);else assert(usedAssets.has(name),name+' is used by the game or required attribution');}
 }
 await inspect('web/assets');
-console.log('PASS: unique landscapes and illustrated terrain for all nine chapters; packaged bytes/MIME/HEAD; private versioned cache, ETag/304, deployment invalidation, API isolation and no orphan runtime files.');
+console.log('PASS: unique landscapes for nine chapters; packaged bytes/MIME/HEAD; cache/ETag; API isolation; public sharing image and static Open Graph/Twitter metadata on all three pages; no orphan runtime files.');
